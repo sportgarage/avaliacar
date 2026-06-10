@@ -1,7 +1,7 @@
 // AvaliaCar — Service Worker
 // Estratégia: precache do app shell + cache em tempo de execução para
 // fontes e bibliotecas de CDN, permitindo uso 100% offline.
-const CACHE_VERSION = 'avaliacar-v1';
+const CACHE_VERSION = 'avaliacar-v2';
 const RUNTIME_CACHE = 'avaliacar-runtime-v1';
 
 const PRECACHE_ASSETS = [
