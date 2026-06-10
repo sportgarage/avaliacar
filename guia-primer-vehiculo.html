@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guía: Tu Primer Vehículo</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --cream:#F5F0E8;--warm-white:#FAF8F4;--ink:#1A1410;--rust:#C4521A;
+    --amber:#E8A020;--charcoal:#3A3530;--muted:#8A8078;--light-line:#E0D8CC;
+    --green:#2D7D4E;--green-light:#EAF4EE;--red:#B03020;--red-light:#FBF0EE;
+    --blue:#1E4D8C;--teal:#1D6E70;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--cream);color:var(--ink);font-family:'DM Sans',sans-serif;font-weight:300;line-height:1.7;overflow-x:hidden;}
+
+  /* ── LANG SWITCHER ── */
+  .lang-switcher{
+    position:fixed;top:1rem;right:1rem;z-index:3000;
+    display:flex;gap:0.3rem;background:rgba(26,20,16,0.92);
+    padding:0.35rem;border-radius:4px;backdrop-filter:blur(6px);
+    box-shadow:0 4px 20px rgba(0,0,0,0.4);
+  }
+  .lang-btn{
+    font-family:'DM Mono',monospace;font-size:0.68rem;font-weight:500;
+    letter-spacing:0.08em;padding:0.3em 0.65em;border:1px solid transparent;
+    border-radius:3px;cursor:pointer;background:none;color:rgba(245,240,232,0.45);
+    transition:all 0.18s;
+  }
+  .lang-btn:hover{color:var(--amber);border-color:rgba(232,160,32,0.4);}
+  .lang-btn.active{background:var(--amber);color:var(--ink);border-color:var(--amber);}
+
+  /* ── HERO ── */
+  .hero{background:var(--ink);color:var(--cream);min-height:100vh;display:grid;grid-template-rows:auto 1fr auto;padding:3rem;position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;top:-20%;right:-10%;width:700px;height:700px;border-radius:50%;border:1px solid rgba(200,180,140,0.12);}
+  .hero::after{content:'';position:absolute;top:-5%;right:5%;width:450px;height:450px;border-radius:50%;border:1px solid rgba(200,180,140,0.08);}
+  .hero-badge{font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--amber);border:1px solid var(--amber);display:inline-block;padding:0.35em 0.8em;width:fit-content;opacity:0;animation:fadeUp 0.6s ease 0.2s forwards;}
+  .hero-content{display:flex;flex-direction:column;justify-content:center;padding:4rem 0;position:relative;z-index:1;}
+  .hero h1{font-family:'Playfair Display',serif;font-size:clamp(3.5rem,9vw,8rem);line-height:0.92;font-weight:900;margin:1.5rem 0;}
+  .hero h1 em{font-style:italic;color:var(--amber);display:block;}
+  .hero h1 span{display:block;opacity:0;animation:fadeUp 0.7s ease 0.4s forwards;}
+  .hero-desc{max-width:480px;font-size:1rem;color:rgba(245,240,232,0.65);margin-top:1.5rem;line-height:1.8;opacity:0;animation:fadeUp 0.6s ease 0.6s forwards;}
+  .hero-meta{display:flex;gap:2rem;font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.1em;color:rgba(245,240,232,0.35);text-transform:uppercase;border-top:1px solid rgba(245,240,232,0.1);padding-top:1.5rem;flex-wrap:wrap;}
+
+  /* ── INTRO STRIP ── */
+  .intro-strip{background:var(--rust);color:var(--cream);padding:2rem 3rem;display:flex;align-items:center;gap:2rem;}
+  .intro-strip p{font-family:'Playfair Display',serif;font-size:1.15rem;font-style:italic;max-width:700px;}
+  .big-num{font-family:'DM Mono',monospace;font-size:4rem;font-weight:500;opacity:0.25;flex-shrink:0;}
+
+  .container{max-width:960px;margin:0 auto;padding:0 3rem;}
+  .section-label{font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--rust);margin-bottom:0.6rem;display:flex;align-items:center;gap:0.8rem;}
+  .section-label::after{content:'';flex:1;height:1px;background:var(--light-line);}
+
+  /* ── STEPS ── */
+  .steps-section{padding:5rem 0;}
+  .steps-header{margin-bottom:3rem;}
+  .steps-header h2{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.5rem);line-height:1.1;font-weight:700;}
+  .step{display:grid;grid-template-columns:80px 1fr;gap:2rem;padding:2.5rem 0;border-bottom:1px solid var(--light-line);opacity:0;transform:translateY(20px);transition:opacity 0.5s ease,transform 0.5s ease;}
+  .step.visible{opacity:1;transform:translateY(0);}
+  .step-num{font-family:'Playfair Display',serif;font-size:3.5rem;font-weight:900;color:var(--light-line);line-height:1;}
+  .step-body h3{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;margin-bottom:0.6rem;}
+  .step-body p{font-size:0.95rem;color:var(--charcoal);max-width:580px;}
+  .step-tag{display:inline-block;font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;padding:0.2em 0.7em;background:var(--ink);color:var(--cream);border-radius:2px;margin-bottom:0.7rem;}
+
+  /* ── TIPOS ── */
+  .tipos-section{background:var(--ink);color:var(--cream);padding:5rem 0;}
+  .tipos-section h2{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3rem);margin-bottom:2.5rem;font-weight:700;}
+  .tipos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.08);}
+  .tipo-card{background:var(--ink);padding:2rem;transition:background 0.2s;}
+  .tipo-card:hover{background:#26211C;}
+  .tipo-icon{font-size:2.2rem;margin-bottom:1rem;}
+  .tipo-card h4{font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:0.5rem;}
+  .tipo-card p{font-size:0.85rem;color:rgba(245,240,232,0.5);line-height:1.6;}
+  .tipo-badge{display:inline-block;font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;padding:0.15em 0.55em;border:1px solid var(--amber);color:var(--amber);margin-top:0.8rem;}
+
+  /* ── PRESUPUESTO ── */
+  .presupuesto-section{padding:5rem 0;}
+  .presupuesto-section h2{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3rem);margin-bottom:0.5rem;}
+  .presupuesto-intro{color:var(--muted);margin-bottom:3rem;max-width:550px;}
+  .budget-bars{display:flex;flex-direction:column;gap:1.5rem;}
+  .budget-row{display:grid;grid-template-columns:160px 1fr auto;align-items:center;gap:1.5rem;}
+  .budget-label{font-family:'DM Mono',monospace;font-size:0.75rem;letter-spacing:0.05em;color:var(--charcoal);}
+  .budget-bar-wrap{height:6px;background:var(--light-line);border-radius:3px;overflow:hidden;}
+  .budget-bar{height:100%;background:var(--rust);border-radius:3px;width:0;transition:width 1.2s cubic-bezier(0.4,0,0.2,1);}
+  .budget-bar.animated{width:var(--w);}
+  .budget-pct{font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--muted);white-space:nowrap;}
+
+  /* ── CHECKLIST COMPRA ── */
+  .checklist-section{background:var(--warm-white);padding:5rem 0;border-top:1px solid var(--light-line);border-bottom:1px solid var(--light-line);}
+  .checklist-section h2{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3rem);margin-bottom:2.5rem;}
+  .checklist{display:grid;grid-template-columns:1fr 1fr;gap:0.5rem 3rem;}
+  .check-item{display:flex;align-items:flex-start;gap:0.8rem;padding:0.7rem 0;border-bottom:1px solid var(--light-line);font-size:0.9rem;color:var(--charcoal);}
+  .check-item::before{content:'→';color:var(--rust);font-weight:500;flex-shrink:0;margin-top:0.05rem;}
+
+  /* ── INSPECCION HERO ── */
+  .inspeccion-hero{background:linear-gradient(135deg,#1A1410 60%,#2D1A0A 100%);color:var(--cream);padding:5rem 0 3rem;position:relative;overflow:hidden;}
+  .inspeccion-hero::before{content:'INSPECCIÓN';position:absolute;font-family:'Playfair Display',serif;font-size:clamp(8rem,20vw,18rem);font-weight:900;color:rgba(255,255,255,0.025);top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;letter-spacing:-0.02em;}
+  .inspeccion-hero .container{position:relative;z-index:1;}
+  .expert-badge{display:inline-flex;align-items:center;gap:0.6rem;background:var(--amber);color:var(--ink);font-family:'DM Mono',monospace;font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;padding:0.4em 1em;margin-bottom:1.5rem;font-weight:500;}
+  .inspeccion-hero h2{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,4rem);font-weight:900;line-height:1.05;margin-bottom:1rem;}
+  .inspeccion-hero h2 em{font-style:italic;color:var(--amber);}
+  .inspeccion-hero .lead{font-size:1rem;color:rgba(245,240,232,0.6);max-width:600px;line-height:1.8;margin-bottom:3rem;}
+  .inspeccion-nav{display:flex;flex-wrap:wrap;gap:0.5rem;}
+  .insp-nav-btn{font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;padding:0.45em 1em;border:1px solid rgba(245,240,232,0.2);color:rgba(245,240,232,0.5);cursor:pointer;background:none;transition:all 0.2s;text-decoration:none;display:inline-block;}
+  .insp-nav-btn:hover{border-color:var(--amber);color:var(--amber);}
+
+  /* ── INSP BLOCKS ── */
+  .insp-block{padding:5rem 0;border-bottom:1px solid var(--light-line);}
+  .insp-block:nth-child(even){background:var(--warm-white);}
+  .insp-block-header{display:grid;grid-template-columns:auto 1fr;gap:2rem;align-items:flex-start;margin-bottom:3rem;}
+  .insp-block-icon{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;flex-shrink:0;}
+  .cat-label{font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.3em;text-transform:uppercase;margin-bottom:0.4rem;}
+  .insp-block-header-text h3{font-family:'Playfair Display',serif;font-size:clamp(1.6rem,4vw,2.5rem);font-weight:700;line-height:1.1;margin-bottom:0.6rem;}
+  .insp-block-header-text p{font-size:0.9rem;color:var(--muted);max-width:600px;line-height:1.7;}
+
+  /* ── INSPECTION ITEMS ── */
+  .insp-items{display:grid;gap:0.75rem;}
+  .insp-items.two-col{grid-template-columns:1fr 1fr;}
+  .insp-item{display:flex;flex-direction:column;border-radius:6px;border:1px solid var(--light-line);background:rgba(255,255,255,0.6);transition:border-color 0.18s,background 0.18s;overflow:hidden;}
+  .insp-item.ok{background:var(--green-light);border-color:#9ed4b6;}
+  .insp-item.defecto{background:var(--red-light);border-color:#e0a89e;}
+  .insp-item-top{display:grid;grid-template-columns:28px 1fr auto;align-items:flex-start;gap:0.9rem;padding:1rem 1.2rem;}
+  .insp-status-dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--light-line);display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;flex-shrink:0;margin-top:0.1rem;transition:all 0.18s;color:transparent;background:white;}
+  .insp-item.ok .insp-status-dot{background:var(--green);border-color:var(--green);color:white;}
+  .insp-item.defecto .insp-status-dot{background:var(--red);border-color:var(--red);color:white;}
+  .insp-item-content{min-width:0;}
+  .insp-item-title{font-size:0.9rem;font-weight:500;color:var(--ink);line-height:1.35;margin-bottom:0.25rem;transition:color 0.18s;}
+  .insp-item.ok .insp-item-title{text-decoration:line-through;color:var(--muted);}
+  .insp-item-detail{font-size:0.78rem;color:var(--muted);line-height:1.5;}
+  .insp-severity{font-family:'DM Mono',monospace;font-size:0.55rem;letter-spacing:0.1em;text-transform:uppercase;padding:0.2em 0.55em;border-radius:2px;flex-shrink:0;margin-top:0.15rem;font-weight:500;height:fit-content;}
+  .sev-critical{background:#fdecea;color:var(--red);border:1px solid #f5c6c0;}
+  .sev-warning{background:#fff8e6;color:#a06010;border:1px solid #f0d090;}
+  .sev-info{background:#eef3fb;color:var(--blue);border:1px solid #b8cef0;}
+  .insp-actions{display:flex;gap:0.5rem;padding:0 1.2rem 0.9rem 3.5rem;}
+  .btn-ok,.btn-defecto{font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;font-weight:500;padding:0.35em 0.9em;border-radius:3px;cursor:pointer;border:1.5px solid;transition:all 0.15s;display:flex;align-items:center;gap:0.35em;}
+  .btn-ok{background:transparent;border-color:#9ed4b6;color:var(--green);}
+  .btn-ok:hover,.insp-item.ok .btn-ok{background:var(--green);border-color:var(--green);color:white;}
+  .btn-defecto{background:transparent;border-color:#e0a89e;color:var(--red);}
+  .btn-defecto:hover,.insp-item.defecto .btn-defecto{background:var(--red);border-color:var(--red);color:white;}
+  .insp-comment{display:none;padding:0 1.2rem 1rem 3.5rem;animation:slideDown 0.2s ease;}
+  .insp-comment.visible{display:block;}
+  @keyframes slideDown{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);}}
+  .insp-comment-label{font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--red);margin-bottom:0.35rem;}
+  .insp-comment textarea{width:100%;font-family:'DM Sans',sans-serif;font-size:0.82rem;line-height:1.6;color:var(--ink);background:white;border:1.5px solid #e0a89e;border-radius:4px;padding:0.6rem 0.8rem;resize:vertical;min-height:64px;outline:none;transition:border-color 0.15s;}
+  .insp-comment textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(176,48,32,0.08);}
+  .insp-comment textarea::placeholder{color:#c8a8a0;}
+  .insp-notes{margin-top:2rem;background:#fffbf5;border:1px solid var(--light-line);border-left:3px solid var(--amber);padding:1.2rem 1.5rem;border-radius:0 4px 4px 0;}
+  .insp-notes p{font-size:0.85rem;color:var(--charcoal);line-height:1.7;}
+  .insp-notes strong{color:var(--ink);font-weight:500;}
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar-global{position:sticky;top:0;z-index:100;background:var(--ink);padding:0.8rem 3rem;display:flex;align-items:center;gap:2rem;box-shadow:0 2px 20px rgba(0,0,0,0.3);}
+  .progress-label{font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:rgba(245,240,232,0.4);white-space:nowrap;flex-shrink:0;}
+  .progress-track{flex:1;height:4px;background:rgba(255,255,255,0.1);border-radius:2px;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--amber);border-radius:2px;width:0%;transition:width 0.4s ease;}
+  .progress-count{font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--amber);white-space:nowrap;flex-shrink:0;}
+  .progress-reset{font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase;color:rgba(245,240,232,0.25);cursor:pointer;border:1px solid rgba(245,240,232,0.1);padding:0.2em 0.7em;background:none;transition:all 0.2s;}
+  .progress-reset:hover{color:var(--cream);border-color:rgba(245,240,232,0.3);}
+
+  /* ── INFO BANNER ── */
+  .info-banner{background:#26211C;color:var(--cream);padding:0.7rem 3rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.8rem;border-bottom:1px solid rgba(255,255,255,0.06);}
+  .info-banner-left{display:flex;align-items:center;gap:2.5rem;flex-wrap:wrap;}
+  .info-banner-chip{display:flex;flex-direction:column;}
+  .chip-label{font-family:'DM Mono',monospace;font-size:0.55rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(245,240,232,0.35);}
+  .chip-val{font-size:0.85rem;color:var(--cream);font-weight:500;}
+  .info-banner-actions{display:flex;gap:0.6rem;flex-wrap:wrap;}
+  .btn-action{font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase;font-weight:500;padding:0.4em 0.9em;border-radius:3px;cursor:pointer;border:1.5px solid;transition:all 0.18s;white-space:nowrap;}
+  .btn-action.edit{border-color:rgba(245,240,232,0.2);color:rgba(245,240,232,0.5);background:none;}
+  .btn-action.edit:hover{border-color:var(--amber);color:var(--amber);}
+  .btn-action.save{border-color:var(--green);color:var(--green);background:none;}
+  .btn-action.save:hover{background:var(--green);color:white;}
+  .btn-action.pdf{border-color:var(--amber);color:var(--amber);background:none;}
+  .btn-action.pdf:hover{background:var(--amber);color:var(--ink);}
+  .btn-action.mail{border-color:#7eb8e8;color:#7eb8e8;background:none;}
+  .btn-action.mail:hover{background:#7eb8e8;color:var(--ink);}
+  .btn-action.reports{border-color:rgba(245,240,232,0.25);color:rgba(245,240,232,0.6);background:none;}
+  .btn-action.reports:hover{border-color:var(--cream);color:var(--cream);}
+
+  /* ── RESUMEN ── */
+  .resumen-section{background:var(--ink);color:var(--cream);padding:4rem 0;}
+  .resumen-section h2{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,2.8rem);margin-bottom:2rem;}
+  .resumen-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-bottom:2.5rem;}
+  .resumen-card{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);padding:1.5rem;text-align:center;border-radius:4px;}
+  .resumen-card .big-stat{font-family:'Playfair Display',serif;font-size:3.5rem;font-weight:900;line-height:1;margin-bottom:0.3rem;}
+  #stat-checked{color:var(--amber);}
+  #stat-flagged{color:#e08080;}
+  #stat-pending{color:rgba(245,240,232,0.3);}
+  .stat-label{font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:rgba(245,240,232,0.35);}
+  .verdict-box{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-left:3px solid var(--amber);padding:1.5rem 2rem;border-radius:0 4px 4px 0;}
+  .verdict-box p{font-family:'Playfair Display',serif;font-size:1.1rem;font-style:italic;color:rgba(245,240,232,0.7);line-height:1.7;}
+
+  /* ── TIPS ── */
+  .tips-section{padding:5rem 0;}
+  .tips-section h2{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3rem);margin-bottom:2.5rem;}
+  .tips-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+  .tip-card{padding:2rem;border:1px solid var(--light-line);background:var(--warm-white);position:relative;overflow:hidden;transition:border-color 0.2s,transform 0.2s;}
+  .tip-card:hover{border-color:var(--rust);transform:translateY(-2px);}
+  .tip-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--amber);}
+  .tip-card h4{font-family:'Playfair Display',serif;font-size:1.05rem;margin-bottom:0.5rem;}
+  .tip-card p{font-size:0.85rem;color:var(--muted);line-height:1.65;}
+
+  /* ── ERRORES ── */
+  .errores-section{background:var(--rust);color:var(--cream);padding:4rem 0;}
+  .errores-section h2{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3rem);margin-bottom:2rem;}
+  .errores-list{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+  .error-item{display:flex;gap:1rem;align-items:flex-start;background:rgba(0,0,0,0.15);padding:1.2rem 1.5rem;border-radius:2px;}
+  .error-x{font-size:1.1rem;opacity:0.5;flex-shrink:0;margin-top:0.1rem;}
+  .error-item p{font-size:0.9rem;line-height:1.6;}
+
+  /* ── MODAL ── */
+  .modal-overlay{position:fixed;inset:0;z-index:2000;background:rgba(20,16,12,0.88);display:flex;align-items:center;justify-content:center;padding:1.5rem;backdrop-filter:blur(4px);animation:fadeIn 0.25s ease;}
+  .modal-overlay.hidden{display:none;}
+  @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+  .modal-box{background:var(--warm-white);width:100%;max-width:760px;max-height:92vh;overflow-y:auto;border-radius:4px;box-shadow:0 24px 80px rgba(0,0,0,0.5);animation:slideUp 0.3s ease;}
+  @keyframes slideUp{from{transform:translateY(24px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+  .modal-header{background:var(--ink);color:var(--cream);padding:2rem 2.5rem;position:sticky;top:0;z-index:10;}
+  .modal-header .modal-badge{font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--amber);margin-bottom:0.5rem;}
+  .modal-header h2{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;line-height:1.15;}
+  .modal-header p{font-size:0.85rem;color:rgba(245,240,232,0.55);margin-top:0.4rem;}
+  .modal-tabs{display:flex;border-bottom:1px solid var(--light-line);background:white;}
+  .modal-tab{flex:1;padding:0.9rem 1rem;font-family:'DM Mono',monospace;font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;border:none;background:none;color:var(--muted);border-bottom:2px solid transparent;transition:all 0.18s;}
+  .modal-tab.active{color:var(--ink);border-bottom-color:var(--amber);}
+  .modal-body{padding:2rem 2.5rem;}
+  .modal-tab-panel{display:none;}
+  .modal-tab-panel.active{display:block;}
+  .form-section-title{font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--rust);margin-bottom:1.2rem;margin-top:1.8rem;display:flex;align-items:center;gap:0.6rem;}
+  .form-section-title:first-child{margin-top:0;}
+  .form-section-title::after{content:'';flex:1;height:1px;background:var(--light-line);}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+  .form-grid.one-col{grid-template-columns:1fr;}
+  .form-grid.three-col{grid-template-columns:1fr 1fr 1fr;}
+  .form-field{display:flex;flex-direction:column;gap:0.35rem;}
+  .form-field label{font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--charcoal);}
+  .form-field input,.form-field select{font-family:'DM Sans',sans-serif;font-size:0.9rem;color:var(--ink);background:white;border:1.5px solid var(--light-line);border-radius:3px;padding:0.6rem 0.85rem;outline:none;transition:border-color 0.15s,box-shadow 0.15s;}
+  .form-field input:focus,.form-field select:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(232,160,32,0.12);}
+  .form-field input::placeholder{color:#b8b0a8;}
+  .phone-wrap{display:flex;gap:0.5rem;}
+  .phone-wrap select{width:130px;flex-shrink:0;}
+  .phone-wrap input{flex:1;}
+  .modal-footer{padding:1.5rem 2.5rem;border-top:1px solid var(--light-line);display:flex;align-items:center;justify-content:space-between;gap:1rem;background:white;position:sticky;bottom:0;}
+  .modal-footer-note{font-size:0.78rem;color:var(--muted);}
+  .btn-primary{font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;font-weight:500;padding:0.7em 1.8em;background:var(--ink);color:var(--cream);border:none;border-radius:3px;cursor:pointer;transition:background 0.18s;}
+  .btn-primary:hover{background:var(--rust);}
+  .btn-secondary{font-family:'DM Mono',monospace;font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;padding:0.65em 1.4em;background:transparent;color:var(--charcoal);border:1.5px solid var(--light-line);border-radius:3px;cursor:pointer;transition:all 0.18s;}
+  .btn-secondary:hover{border-color:var(--charcoal);}
+
+  /* ── REPORTS DRAWER ── */
+  .reports-drawer{position:fixed;top:0;right:-100%;z-index:1500;width:min(480px,100vw);height:100vh;background:var(--warm-white);overflow-y:auto;box-shadow:-8px 0 40px rgba(0,0,0,0.25);transition:right 0.35s cubic-bezier(0.4,0,0.2,1);display:flex;flex-direction:column;}
+  .reports-drawer.open{right:0;}
+  .reports-drawer-overlay{position:fixed;inset:0;z-index:1490;background:rgba(0,0,0,0.4);display:none;}
+  .reports-drawer-overlay.open{display:block;}
+  .reports-drawer-header{background:var(--ink);color:var(--cream);padding:1.5rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5;}
+  .reports-drawer-header h3{font-family:'Playfair Display',serif;font-size:1.3rem;}
+  .drawer-close{background:none;border:1px solid rgba(255,255,255,0.2);color:var(--cream);cursor:pointer;padding:0.3em 0.7em;font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;transition:all 0.18s;}
+  .drawer-close:hover{border-color:var(--amber);color:var(--amber);}
+  .reports-list{padding:1.5rem;flex:1;}
+  .report-card{border:1px solid var(--light-line);background:white;border-radius:4px;padding:1.2rem 1.4rem;margin-bottom:1rem;cursor:pointer;transition:border-color 0.18s,transform 0.15s;}
+  .report-card:hover{border-color:var(--amber);transform:translateY(-1px);}
+  .report-card-date{font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.1em;color:var(--muted);margin-bottom:0.4rem;}
+  .report-card-vehicle{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;margin-bottom:0.2rem;}
+  .report-card-owner{font-size:0.82rem;color:var(--charcoal);margin-bottom:0.6rem;}
+  .report-card-stats{display:flex;gap:1rem;font-family:'DM Mono',monospace;font-size:0.65rem;}
+  .rcs-ok{color:var(--green);}
+  .rcs-def{color:var(--red);}
+  .rcs-pend{color:var(--muted);}
+  .report-card-del{float:right;margin-left:0.5rem;background:none;border:none;cursor:pointer;color:var(--muted);font-size:0.8rem;padding:0.2em;transition:color 0.15s;}
+  .report-card-del:hover{color:var(--red);}
+  .reports-empty{text-align:center;padding:3rem 1rem;font-size:0.9rem;color:var(--muted);}
+  .reports-empty .empty-icon{font-size:2.5rem;margin-bottom:0.8rem;}
+
+  /* ── TOAST ── */
+  .toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(80px);z-index:3000;background:var(--ink);color:var(--cream);font-family:'DM Mono',monospace;font-size:0.75rem;letter-spacing:0.1em;padding:0.8em 1.6em;border-radius:3px;box-shadow:0 8px 30px rgba(0,0,0,0.35);transition:transform 0.3s ease;white-space:nowrap;border-left:3px solid var(--amber);}
+  .toast.show{transform:translateX(-50%) translateY(0);}
+
+  footer{background:var(--ink);color:rgba(245,240,232,0.3);text-align:center;padding:3rem;font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;}
+  footer span{color:var(--amber);}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+
+  @media(max-width:680px){
+    .hero{padding:2rem;}
+    .container{padding:0 1.5rem;}
+    .intro-strip{padding:1.5rem;flex-direction:column;gap:0.5rem;}
+    .big-num{font-size:2.5rem;}
+    .tips-grid,.checklist,.errores-list,.resumen-grid{grid-template-columns:1fr;}
+    .budget-row{grid-template-columns:120px 1fr auto;}
+    .tipos-grid{grid-template-columns:1fr 1fr;}
+    .insp-items.two-col{grid-template-columns:1fr;}
+    .insp-block-header{grid-template-columns:1fr;}
+    .progress-bar-global{padding:0.8rem 1.5rem;gap:1rem;}
+    .info-banner{padding:0.7rem 1.5rem;}
+    .info-banner-left{gap:1rem;}
+    .form-grid{grid-template-columns:1fr;}
+    .form-grid.three-col{grid-template-columns:1fr 1fr;}
+    .modal-body{padding:1.5rem;}
+    .modal-header{padding:1.5rem;}
+    .modal-footer{padding:1rem 1.5rem;flex-direction:column;}
+    .lang-switcher{top:0.5rem;right:0.5rem;}
+  }
+</style>
+</head>
+<body>
+
+<!-- LANGUAGE SWITCHER -->
+<div class="lang-switcher">
+  <button class="lang-btn active" onclick="setLang('es')">🇦🇷 ES</button>
+  <button class="lang-btn" onclick="setLang('pt')">🇧🇷 PT</button>
+  <button class="lang-btn" onclick="setLang('en')">🇺🇸 EN</button>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay hidden" id="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-badge" data-i18n="modal_badge">🔍 Inspector Experto · Registro</div>
+      <h2 data-i18n="modal_title">Datos del Inspector y del Vehículo</h2>
+      <p data-i18n="modal_subtitle">Completá los datos para identificar el informe. Se guardan localmente en tu dispositivo.</p>
+    </div>
+    <div class="modal-tabs">
+      <button class="modal-tab active" onclick="switchTab('personal')" data-i18n="tab_personal">👤 Datos Personales</button>
+      <button class="modal-tab" onclick="switchTab('vehiculo')" data-i18n="tab_vehiculo">🚗 Datos del Vehículo</button>
+    </div>
+    <div class="modal-body">
+      <!-- PERSONAL -->
+      <div class="modal-tab-panel active" id="tab-personal">
+        <div class="form-section-title" data-i18n="fs_identification">Identificación</div>
+        <div class="form-grid">
+          <div class="form-field"><label data-i18n="f_nombre">Nombre completo *</label><input type="text" id="p-nombre" /></div>
+          <div class="form-field"><label data-i18n="f_email">E-mail *</label><input type="email" id="p-email" /></div>
+        </div>
+        <div class="form-section-title" data-i18n="fs_address">Domicilio</div>
+        <div class="form-grid one-col">
+          <div class="form-field"><label data-i18n="f_domicilio">Calle y número</label><input type="text" id="p-domicilio" /></div>
+        </div>
+        <div class="form-grid three-col">
+          <div class="form-field"><label data-i18n="f_ciudad">Ciudad *</label><input type="text" id="p-ciudad" /></div>
+          <div class="form-field"><label data-i18n="f_provincia">Provincia / Estado</label><input type="text" id="p-provincia" /></div>
+          <div class="form-field"><label data-i18n="f_pais">País *</label><input type="text" id="p-pais" /></div>
+        </div>
+        <div class="form-section-title" data-i18n="fs_contact">Contacto</div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label data-i18n="f_whatsapp">WhatsApp (con código de país)</label>
+            <div class="phone-wrap">
+              <select id="p-codigo-pais">
+                <option value="+54">🇦🇷 +54</option><option value="+55">🇧🇷 +55</option>
+                <option value="+56">🇨🇱 +56</option><option value="+57">🇨🇴 +57</option>
+                <option value="+51">🇵🇪 +51</option><option value="+598">🇺🇾 +598</option>
+                <option value="+595">🇵🇾 +595</option><option value="+591">🇧🇴 +591</option>
+                <option value="+593">🇪🇨 +593</option><option value="+58">🇻🇪 +58</option>
+                <option value="+52">🇲🇽 +52</option><option value="+1">🇺🇸 +1</option>
+                <option value="+34">🇪🇸 +34</option><option value="+351">🇵🇹 +351</option>
+                <option value="+44">🇬🇧 +44</option><option value="+49">🇩🇪 +49</option>
+                <option value="+33">🇫🇷 +33</option><option value="+39">🇮🇹 +39</option>
+              </select>
+              <input type="tel" id="p-telefono" />
+            </div>
+          </div>
+          <div class="form-field" style="justify-content:flex-end">
+            <label>&nbsp;</label>
+            <div style="font-size:0.78rem;color:var(--muted);padding:0.5rem 0;line-height:1.5;" data-i18n="f_required_note">Los campos * son requeridos para el informe.</div>
+          </div>
+        </div>
+      </div>
+      <!-- VEHICULO -->
+      <div class="modal-tab-panel" id="tab-vehiculo">
+        <div class="form-section-title" data-i18n="fs_vehicle_id">Identificación del Vehículo</div>
+        <div class="form-grid">
+          <div class="form-field"><label data-i18n="f_marca">Marca *</label><input type="text" id="v-marca" /></div>
+          <div class="form-field"><label data-i18n="f_modelo">Modelo *</label><input type="text" id="v-modelo" /></div>
+        </div>
+        <div class="form-grid">
+          <div class="form-field"><label data-i18n="f_version">Versión / Trim</label><input type="text" id="v-version" /></div>
+          <div class="form-field"><label data-i18n="f_anio">Año de fabricación *</label><input type="number" id="v-anio" min="1960" max="2030" /></div>
+        </div>
+        <div class="form-section-title" data-i18n="fs_physical">Descripción Física</div>
+        <div class="form-grid">
+          <div class="form-field"><label data-i18n="f_color">Color</label><input type="text" id="v-color" /></div>
+          <div class="form-field"><label data-i18n="f_color_code">Código de color</label><input type="text" id="v-codigo-color" /></div>
+        </div>
+        <div class="form-section-title" data-i18n="fs_history">Historial</div>
+        <div class="form-grid three-col">
+          <div class="form-field">
+            <label data-i18n="f_duenos">Cantidad de dueños</label>
+            <select id="v-duenos">
+              <option value="" data-i18n="opt_unknown">No sé</option>
+              <option value="1" data-i18n="opt_1owner">1 (dueño original)</option>
+              <option value="2" data-i18n="opt_2owners">2 dueños</option>
+              <option value="3" data-i18n="opt_3owners">3 dueños</option>
+              <option value="4+" data-i18n="opt_4owners">4 o más</option>
+            </select>
+          </div>
+          <div class="form-field"><label data-i18n="f_km">Kilometraje declarado</label><input type="number" id="v-km" min="0" /></div>
+          <div class="form-field"><label data-i18n="f_fecha">Fecha de inspección</label><input type="date" id="v-fecha" /></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <span class="modal-footer-note" id="modal-footer-note" data-i18n="modal_note">Completá al menos nombre, e-mail y datos del vehículo.</span>
+      <div style="display:flex;gap:0.6rem;">
+        <button class="btn-secondary" onclick="closeModal()" data-i18n="btn_skip">Omitir por ahora</button>
+        <button class="btn-primary" onclick="saveFormData()" data-i18n="btn_save_continue">Guardar y continuar →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- REPORTS DRAWER OVERLAY -->
+<div class="reports-drawer-overlay" id="reports-overlay" onclick="closeReports()"></div>
+
+<!-- REPORTS DRAWER -->
+<div class="reports-drawer" id="reports-drawer">
+  <div class="reports-drawer-header">
+    <h3 data-i18n="saved_reports">Informes Guardados</h3>
+    <button class="drawer-close" onclick="closeReports()" data-i18n="btn_close">✕ Cerrar</button>
+  </div>
+  <div class="reports-list" id="reports-list"></div>
+</div>
+
+<!-- ════ HERO ════ -->
+<header class="hero">
+  <div><div class="hero-badge" data-i18n="hero_badge">Guía Completa · Edición Experto 2025</div></div>
+  <div class="hero-content">
+    <h1>
+      <span data-i18n="hero_h1_1">Tu</span>
+      <em data-i18n="hero_h1_2">Primer</em>
+      <span style="animation-delay:0.5s" data-i18n="hero_h1_3">Vehículo.</span>
+    </h1>
+    <p class="hero-desc" data-i18n="hero_desc">Todo lo que necesitas saber antes de tomar la decisión más importante de movilidad de tu vida. Con checklist de inspección profesional incluida.</p>
+  </div>
+  <div class="hero-meta">
+    <span data-i18n="meta_steps">8 pasos clave</span>
+    <span data-i18n="meta_types">5 tipos de vehículo</span>
+    <span data-i18n="meta_cats">7 categorías de inspección</span>
+    <span data-i18n="meta_points">+80 puntos de revisión</span>
+  </div>
+</header>
+
+<!-- INTRO STRIP -->
+<div class="intro-strip">
+  <div class="big-num">01</div>
+  <p data-i18n="intro_quote">"Comprar tu primer vehículo no es solo una transacción — es el inicio de tu independencia."</p>
+</div>
+
+<!-- STEPS -->
+<section class="steps-section">
+  <div class="container">
+    <div class="steps-header">
+      <div class="section-label" data-i18n="sl_process">El proceso</div>
+      <h2 data-i18n="steps_title">8 Pasos Antes<br>de Comprar</h2>
+    </div>
+    <div id="steps-grid" class="steps-grid"></div>
+  </div>
+</section>
+
+<!-- TIPOS -->
+<section class="tipos-section">
+  <div class="container">
+    <div class="section-label" style="color:var(--amber)" data-i18n="sl_options">Opciones</div>
+    <h2 data-i18n="tipos_title">¿Qué tipo de vehículo<br>es para ti?</h2>
+    <div id="tipos-grid" class="tipos-grid"></div>
+  </div>
+</section>
+
+<!-- PRESUPUESTO -->
+<section class="presupuesto-section">
+  <div class="container">
+    <div class="section-label" data-i18n="sl_costs">Distribución de costos</div>
+    <h2 data-i18n="budget_title">¿A dónde va tu dinero?</h2>
+    <p class="presupuesto-intro" data-i18n="budget_intro">El precio de compra es solo una parte. Estos son los costos adicionales que debes considerar.</p>
+    <div class="budget-bars">
+      <div class="budget-row"><div class="budget-label" data-i18n="bc_purchase">Precio de compra</div><div class="budget-bar-wrap"><div class="budget-bar" style="--w:62%;background:var(--rust)"></div></div><div class="budget-pct">~62%</div></div>
+      <div class="budget-row"><div class="budget-label" data-i18n="bc_insurance">Seguro anual</div><div class="budget-bar-wrap"><div class="budget-bar" style="--w:14%;background:var(--charcoal)"></div></div><div class="budget-pct">~14%</div></div>
+      <div class="budget-row"><div class="budget-label" data-i18n="bc_fuel">Combustible</div><div class="budget-bar-wrap"><div class="budget-bar" style="--w:12%;background:var(--amber)"></div></div><div class="budget-pct">~12%</div></div>
+      <div class="budget-row"><div class="budget-label" data-i18n="bc_maint">Mantenimiento</div><div class="budget-bar-wrap"><div class="budget-bar" style="--w:8%;background:var(--muted)"></div></div><div class="budget-pct">~8%</div></div>
+      <div class="budget-row"><div class="budget-label" data-i18n="bc_tax">Impuestos / Placas</div><div class="budget-bar-wrap"><div class="budget-bar" style="--w:4%;background:var(--light-line)"></div></div><div class="budget-pct">~4%</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CHECKLIST COMPRA -->
+<section class="checklist-section">
+  <div class="container">
+    <div class="section-label" data-i18n="sl_before_close">Antes del cierre</div>
+    <h2 data-i18n="checklist_title">Checklist de Compra</h2>
+    <div id="buy-checklist" class="checklist"></div>
+  </div>
+</section>
+
+<!-- INSPECCIÓN HERO -->
+<section class="inspeccion-hero" id="inspeccion">
+  <div class="container">
+    <div class="expert-badge" data-i18n="expert_badge">🔍 Modo Inspector Experto</div>
+    <h2 data-i18n="insp_hero_title">Inspección<br><em>Profesional</em><br>del Vehículo</h2>
+    <p class="lead" data-i18n="insp_hero_lead">Como examinador especializado, reviso cada vehículo con metodología sistemática. Usa esta checklist interactiva en el momento de ver el auto.</p>
+    <div class="inspeccion-nav" id="insp-nav"></div>
+  </div>
+</section>
+
+<!-- PROGRESS BAR -->
+<div class="progress-bar-global">
+  <span class="progress-label" data-i18n="progress_label">Revisados</span>
+  <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+  <span class="progress-count" id="progress-count">0 / 0</span>
+  <button class="progress-reset" onclick="resetAll()" data-i18n="btn_reset">Reiniciar</button>
+</div>
+
+<!-- INFO BANNER -->
+<div class="info-banner" id="info-banner">
+  <div class="info-banner-left">
+    <div class="info-banner-chip"><span class="chip-label" data-i18n="chip_inspector">Inspector</span><span class="chip-val" id="banner-nombre">—</span></div>
+    <div class="info-banner-chip"><span class="chip-label" data-i18n="chip_vehicle">Vehículo</span><span class="chip-val" id="banner-vehiculo">—</span></div>
+    <div class="info-banner-chip"><span class="chip-label" data-i18n="chip_km">Km · Dueños</span><span class="chip-val" id="banner-km">—</span></div>
+    <div class="info-banner-chip"><span class="chip-label" data-i18n="chip_date">Fecha</span><span class="chip-val" id="banner-fecha">—</span></div>
+  </div>
+  <div class="info-banner-actions">
+    <button class="btn-action edit" onclick="openModal()" data-i18n="btn_edit_data">✎ Editar datos</button>
+    <button class="btn-action save" onclick="saveReport()" data-i18n="btn_save_report">💾 Guardar informe</button>
+    <button class="btn-action pdf" onclick="exportPDF()" data-i18n="btn_pdf">⬇ PDF</button>
+    <button class="btn-action mail" onclick="sendEmail()" data-i18n="btn_email">✉ E-mail</button>
+    <button class="btn-action reports" onclick="openReports()" data-i18n="btn_my_reports">📋 Mis informes</button>
+  </div>
+</div>
+
+<!-- INSPECTION BLOCKS (dynamically generated) -->
+<div id="insp-blocks-container"></div>
+
+<!-- RESUMEN -->
+<section class="resumen-section" id="resumen">
+  <div class="container">
+    <div class="section-label" style="color:rgba(245,240,232,0.3)" data-i18n="sl_evaluation">Evaluación</div>
+    <h2 data-i18n="resumen_title">Tu Diagnóstico de Inspección</h2>
+    <div class="resumen-grid">
+      <div class="resumen-card"><div class="big-stat" id="stat-checked">0</div><div class="stat-label" data-i18n="stat_ok">Puntos OK ✓</div></div>
+      <div class="resumen-card"><div class="big-stat" id="stat-flagged">0</div><div class="stat-label" data-i18n="stat_defects">Alertas detectadas</div></div>
+      <div class="resumen-card"><div class="big-stat" id="stat-pending">0</div><div class="stat-label" data-i18n="stat_pending">Sin revisar</div></div>
+    </div>
+    <div class="verdict-box"><p id="verdict-text"></p></div>
+  </div>
+</section>
+
+<!-- TIPS -->
+<section class="tips-section">
+  <div class="container">
+    <div class="section-label" data-i18n="sl_pro_tips">Consejos pro</div>
+    <h2 data-i18n="tips_title">Lo que nadie<br>te va a decir</h2>
+    <div id="tips-grid" class="tips-grid"></div>
+  </div>
+</section>
+
+<!-- ERRORES -->
+<section class="errores-section">
+  <div class="container">
+    <div class="section-label" style="color:rgba(245,240,232,0.4)" data-i18n="sl_avoid">Evítalos</div>
+    <h2 data-i18n="errores_title">Errores más comunes<br>del principiante</h2>
+    <div id="errores-list" class="errores-list"></div>
+  </div>
+</section>
+
+<footer>
+  <p data-i18n="footer_text">Guía para Principiantes · Inspección Experta · <span>2025</span></p>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   TRANSLATIONS
+═══════════════════════════════════════════════════════════ */
+const T = {
+  es: {
+    modal_badge:'🔍 Inspector Experto · Registro de Inspección',
+    modal_title:'Datos del Inspector\ny del Vehículo',
+    modal_subtitle:'Completá los datos para identificar el informe. Se guardan localmente en tu dispositivo.',
+    tab_personal:'👤 Datos Personales',tab_vehiculo:'🚗 Datos del Vehículo',
+    fs_identification:'Identificación',fs_address:'Domicilio',fs_contact:'Contacto',
+    fs_vehicle_id:'Identificación del Vehículo',fs_physical:'Descripción Física',fs_history:'Historial',
+    f_nombre:'Nombre completo *',f_email:'E-mail *',f_domicilio:'Calle y número',
+    f_ciudad:'Ciudad *',f_provincia:'Provincia / Estado',f_pais:'País *',
+    f_whatsapp:'WhatsApp (con código de país)',f_required_note:'Los campos * son requeridos para el informe.',
+    f_marca:'Marca *',f_modelo:'Modelo *',f_version:'Versión / Trim',f_anio:'Año de fabricación *',
+    f_color:'Color',f_color_code:'Código de color (si disponible)',
+    f_duenos:'Cantidad de dueños',f_km:'Kilometraje declarado',f_fecha:'Fecha de inspección',
+    opt_unknown:'No sé',opt_1owner:'1 (dueño original)',opt_2owners:'2 dueños',opt_3owners:'3 dueños',opt_4owners:'4 o más',
+    modal_note:'Completá al menos nombre, e-mail y datos del vehículo.',
+    btn_skip:'Omitir por ahora',btn_save_continue:'Guardar y continuar →',
+    saved_reports:'Informes Guardados',btn_close:'✕ Cerrar',
+    hero_badge:'Guía Completa · Edición Experto 2025',
+    hero_h1_1:'Tu',hero_h1_2:'Primer',hero_h1_3:'Vehículo.',
+    hero_desc:'Todo lo que necesitas saber antes de tomar la decisión más importante de movilidad de tu vida. Con checklist de inspección profesional incluida.',
+    meta_steps:'8 pasos clave',meta_types:'5 tipos de vehículo',meta_cats:'7 categorías de inspección',meta_points:'+80 puntos de revisión',
+    intro_quote:'"Comprar tu primer vehículo no es solo una transacción — es el inicio de tu independencia."',
+    sl_process:'El proceso',steps_title:'8 Pasos Antes\nde Comprar',
+    sl_options:'Opciones',tipos_title:'¿Qué tipo de vehículo\nes para ti?',
+    sl_costs:'Distribución de costos',budget_title:'¿A dónde va tu dinero?',
+    budget_intro:'El precio de compra es solo una parte. Estos son los costos adicionales que debes considerar.',
+    bc_purchase:'Precio de compra',bc_insurance:'Seguro anual',bc_fuel:'Combustible',bc_maint:'Mantenimiento',bc_tax:'Impuestos / Placas',
+    sl_before_close:'Antes del cierre',checklist_title:'Checklist de Compra',
+    expert_badge:'🔍 Modo Inspector Experto',
+    insp_hero_title:'Inspección\nProfesional\ndel Vehículo',
+    insp_hero_lead:'Como examinador especializado, reviso cada vehículo con metodología sistemática. Usa esta checklist interactiva en el momento de ver el auto.',
+    progress_label:'Revisados',btn_reset:'Reiniciar',
+    chip_inspector:'Inspector',chip_vehicle:'Vehículo',chip_km:'Km · Dueños',chip_date:'Fecha',
+    btn_edit_data:'✎ Editar datos',btn_save_report:'💾 Guardar informe',btn_pdf:'⬇ PDF',btn_email:'✉ E-mail',btn_my_reports:'📋 Mis informes',
+    sl_evaluation:'Evaluación',resumen_title:'Tu Diagnóstico de Inspección',
+    stat_ok:'Puntos OK ✓',stat_defects:'Alertas detectadas',stat_pending:'Sin revisar',
+    sl_pro_tips:'Consejos pro',tips_title:'Lo que nadie\nte va a decir',
+    sl_avoid:'Evítalos',errores_title:'Errores más comunes\ndel principiante',
+    footer_text:'Guía para Principiantes · Inspección Experta · 2025',
+    // Severity
+    sev_critical:'Crítico',sev_warning:'Importante',sev_info:'Informativo',
+    // UI
+    expert_note_label:'Consejo del experto',
+    comment_label:'✎ Observación del defecto',
+    comment_placeholder:'Describe el defecto observado, su ubicación o severidad estimada...',
+    btn_ok_label:'✓ OK',btn_defecto_label:'✗ Defecto',
+    // Verdict messages
+    verdict_start:'Comienza a revisar los puntos marcando ✓ OK o ✗ Defecto para obtener tu diagnóstico.',
+    verdict_critical:(n)=>`⚠️ Se detectaron ${n} defecto(s) CRÍTICO(S). No se recomienda proceder con la compra sin resolver estas observaciones.`,
+    verdict_complete_def:(n)=>`Inspección completada. ${n} defecto(s) no crítico(s) detectado(s). Úsalos como argumento de negociación.`,
+    verdict_complete_ok:'✅ ¡Inspección completada sin defectos! El vehículo superó todos los puntos.',
+    verdict_progress:(pct,ok,def)=>`Llevas un ${pct}% (${ok} OK · ${def} con defecto). Continúa con los puntos restantes.`,
+    // Toast
+    toast_saved_data:'✓ Datos guardados correctamente',
+    toast_report_saved:'💾 Informe guardado correctamente',
+    toast_pdf:'⬇ PDF descargado',
+    toast_email:'✉ Abriendo cliente de correo…',
+    toast_report_loaded:'✓ Informe cargado',
+    toast_report_deleted:'Informe eliminado',
+    // Form validation
+    form_required:'⚠ Nombre, e-mail, marca y modelo son obligatorios.',
+    // Reports
+    reports_empty:'Aún no hay informes guardados.\nCompletá una inspección y presioná Guardar informe.',
+    reset_confirm:'¿Reiniciar todos los puntos de la inspección actual?',
+    delete_confirm:'¿Eliminar este informe guardado?',
+    pdf_title:'INFORME DE INSPECCIÓN EXPERTA DE VEHÍCULO · 2025',
+    pdf_vehicle_label:'VEHÍCULO A INSPECCIONAR',
+    pdf_inspector_label:'DATOS DEL INSPECTOR',
+    pdf_footer:'Informe generado con Guía Inspector Experto · ',
+    pdf_disclaimer:'Este informe es informativo y no reemplaza una revisión certificada por un mecánico profesional.',
+    pdf_critical_warn:(n)=>`⚠  ${n} DEFECTO(S) CRÍTICO(S) — SE DESACONSEJA LA COMPRA`,
+    pdf_ok_label:'OK',pdf_def_label:'DEFECTOS',pdf_pend_label:'PENDIENTES',
+    email_subject:(veh)=>`Informe de Inspección — ${veh}`,
+    email_body:(name,veh,ok,def,crit,total)=>`Estimado/a ${name},\n\nAdjunto el informe de inspección de:\n${veh}\n\n--- RESUMEN ---\nRevisados: ${ok+def} de ${total}\n✓ OK: ${ok}\n✗ Defectos: ${def}${crit>0?`\n⚠ CRÍTICOS: ${crit}\n\nSe desaconseja la compra sin resolver los defectos críticos.`:''}\n\nNota: Para el PDF completo, use el botón PDF en la guía.\n`,
+    cat_label:(n,t)=>`Categoría ${n} de ${t}`,
+  },
+  pt: {
+    modal_badge:'🔍 Inspector Especialista · Registro',
+    modal_title:'Dados do Inspector\ne do Veículo',
+    modal_subtitle:'Preencha os dados para identificar o relatório. São salvos localmente no seu dispositivo.',
+    tab_personal:'👤 Dados Pessoais',tab_vehiculo:'🚗 Dados do Veículo',
+    fs_identification:'Identificação',fs_address:'Endereço',fs_contact:'Contato',
+    fs_vehicle_id:'Identificação do Veículo',fs_physical:'Descrição Física',fs_history:'Histórico',
+    f_nombre:'Nome completo *',f_email:'E-mail *',f_domicilio:'Rua e número',
+    f_ciudad:'Cidade *',f_provincia:'Estado / Província',f_pais:'País *',
+    f_whatsapp:'WhatsApp (com código do país)',f_required_note:'Os campos * são obrigatórios para o relatório.',
+    f_marca:'Marca *',f_modelo:'Modelo *',f_version:'Versão / Trim',f_anio:'Ano de fabricação *',
+    f_color:'Cor',f_color_code:'Código de cor (se disponível)',
+    f_duenos:'Quantidade de proprietários',f_km:'Quilometragem declarada',f_fecha:'Data da inspeção',
+    opt_unknown:'Não sei',opt_1owner:'1 (proprietário original)',opt_2owners:'2 proprietários',opt_3owners:'3 proprietários',opt_4owners:'4 ou mais',
+    modal_note:'Preencha nome, e-mail, marca e modelo.',
+    btn_skip:'Pular por agora',btn_save_continue:'Salvar e continuar →',
+    saved_reports:'Relatórios Salvos',btn_close:'✕ Fechar',
+    hero_badge:'Guia Completo · Edição Especialista 2025',
+    hero_h1_1:'Seu',hero_h1_2:'Primeiro',hero_h1_3:'Veículo.',
+    hero_desc:'Tudo que você precisa saber antes de tomar a decisão mais importante de mobilidade da sua vida. Com checklist de inspeção profissional incluída.',
+    meta_steps:'8 passos-chave',meta_types:'5 tipos de veículo',meta_cats:'7 categorias de inspeção',meta_points:'+80 pontos de revisão',
+    intro_quote:'"Comprar seu primeiro veículo não é apenas uma transação — é o início da sua independência."',
+    sl_process:'O processo',steps_title:'8 Passos Antes\nde Comprar',
+    sl_options:'Opções',tipos_title:'Que tipo de veículo\né para você?',
+    sl_costs:'Distribuição de custos',budget_title:'Para onde vai o seu dinheiro?',
+    budget_intro:'O preço de compra é apenas uma parte. Estes são os custos adicionais que você deve considerar.',
+    bc_purchase:'Preço de compra',bc_insurance:'Seguro anual',bc_fuel:'Combustível',bc_maint:'Manutenção',bc_tax:'Impostos / IPVA',
+    sl_before_close:'Antes do fechamento',checklist_title:'Checklist de Compra',
+    expert_badge:'🔍 Modo Inspetor Especialista',
+    insp_hero_title:'Inspeção\nProfissional\ndo Veículo',
+    insp_hero_lead:'Como examinador especializado, reviso cada veículo com metodologia sistemática. Use esta checklist interativa no momento de ver o carro.',
+    progress_label:'Revisados',btn_reset:'Reiniciar',
+    chip_inspector:'Inspector',chip_vehicle:'Veículo',chip_km:'Km · Proprietários',chip_date:'Data',
+    btn_edit_data:'✎ Editar dados',btn_save_report:'💾 Salvar relatório',btn_pdf:'⬇ PDF',btn_email:'✉ E-mail',btn_my_reports:'📋 Meus relatórios',
+    sl_evaluation:'Avaliação',resumen_title:'Seu Diagnóstico de Inspeção',
+    stat_ok:'Pontos OK ✓',stat_defects:'Alertas detectados',stat_pending:'Sem revisar',
+    sl_pro_tips:'Dicas profissionais',tips_title:'O que ninguém\nvai te dizer',
+    sl_avoid:'Evite-os',errores_title:'Erros mais comuns\ndo iniciante',
+    footer_text:'Guia para Iniciantes · Inspeção Especialista · 2025',
+    sev_critical:'Crítico',sev_warning:'Importante',sev_info:'Informativo',
+    expert_note_label:'Dica do especialista',
+    comment_label:'✎ Observação do defeito',
+    comment_placeholder:'Descreva o defeito observado, sua localização ou gravidade estimada...',
+    btn_ok_label:'✓ OK',btn_defecto_label:'✗ Defeito',
+    verdict_start:'Comece a revisar os pontos marcando ✓ OK ou ✗ Defeito para obter seu diagnóstico.',
+    verdict_critical:(n)=>`⚠️ Foram detectados ${n} defeito(s) CRÍTICO(S). Não é recomendável prosseguir com a compra sem resolver estas observações.`,
+    verdict_complete_def:(n)=>`Inspeção concluída. ${n} defeito(s) não crítico(s) detectado(s). Use-os como argumento de negociação.`,
+    verdict_complete_ok:'✅ Inspeção concluída sem defeitos! O veículo passou em todos os pontos.',
+    verdict_progress:(pct,ok,def)=>`Você está em ${pct}% (${ok} OK · ${def} com defeito). Continue com os pontos restantes.`,
+    toast_saved_data:'✓ Dados salvos corretamente',
+    toast_report_saved:'💾 Relatório salvo corretamente',
+    toast_pdf:'⬇ PDF baixado',
+    toast_email:'✉ Abrindo cliente de e-mail…',
+    toast_report_loaded:'✓ Relatório carregado',
+    toast_report_deleted:'Relatório excluído',
+    form_required:'⚠ Nome, e-mail, marca e modelo são obrigatórios.',
+    reports_empty:'Ainda não há relatórios salvos.\nConclua uma inspeção e pressione Salvar relatório.',
+    reset_confirm:'Reiniciar todos os pontos da inspeção atual?',
+    delete_confirm:'Excluir este relatório salvo?',
+    pdf_title:'RELATÓRIO DE INSPEÇÃO ESPECIALIZADA DE VEÍCULO · 2025',
+    pdf_vehicle_label:'VEÍCULO A INSPECIONAR',
+    pdf_inspector_label:'DADOS DO INSPETOR',
+    pdf_footer:'Relatório gerado com Guia Inspetor Especialista · ',
+    pdf_disclaimer:'Este relatório é informativo e não substitui uma revisão certificada por um mecânico profissional.',
+    pdf_critical_warn:(n)=>`⚠  ${n} DEFEITO(S) CRÍTICO(S) — COMPRA DESACONSELHADA`,
+    pdf_ok_label:'OK',pdf_def_label:'DEFEITOS',pdf_pend_label:'PENDENTES',
+    email_subject:(veh)=>`Relatório de Inspeção — ${veh}`,
+    email_body:(name,veh,ok,def,crit,total)=>`Prezado(a) ${name},\n\nSegue o relatório de inspeção do veículo:\n${veh}\n\n--- RESUMO ---\nRevisados: ${ok+def} de ${total}\n✓ OK: ${ok}\n✗ Defeitos: ${def}${crit>0?`\n⚠ CRÍTICOS: ${crit}\n\nA compra é desaconselhada sem resolver os defeitos críticos.`:''}\n\nNota: Para o PDF completo, use o botão PDF no guia.\n`,
+    cat_label:(n,t)=>`Categoria ${n} de ${t}`,
+  },
+  en: {
+    modal_badge:'🔍 Expert Inspector · Inspection Record',
+    modal_title:'Inspector\'s Details\n& Vehicle Information',
+    modal_subtitle:'Fill in the details to identify the report. Data is saved locally on your device.',
+    tab_personal:'👤 Personal Details',tab_vehiculo:'🚗 Vehicle Details',
+    fs_identification:'Identification',fs_address:'Address',fs_contact:'Contact',
+    fs_vehicle_id:'Vehicle Identification',fs_physical:'Physical Description',fs_history:'History',
+    f_nombre:'Full name *',f_email:'E-mail *',f_domicilio:'Street and number',
+    f_ciudad:'City *',f_provincia:'State / Province',f_pais:'Country *',
+    f_whatsapp:'WhatsApp (with country code)',f_required_note:'Fields marked * are required for the report.',
+    f_marca:'Make *',f_modelo:'Model *',f_version:'Version / Trim',f_anio:'Year of manufacture *',
+    f_color:'Color',f_color_code:'Color code (if available)',
+    f_duenos:'Number of owners',f_km:'Declared mileage',f_fecha:'Inspection date',
+    opt_unknown:'Unknown',opt_1owner:'1 (original owner)',opt_2owners:'2 owners',opt_3owners:'3 owners',opt_4owners:'4 or more',
+    modal_note:'Please fill in name, e-mail, make and model at minimum.',
+    btn_skip:'Skip for now',btn_save_continue:'Save and continue →',
+    saved_reports:'Saved Reports',btn_close:'✕ Close',
+    hero_badge:'Complete Guide · Expert Edition 2025',
+    hero_h1_1:'Your',hero_h1_2:'First',hero_h1_3:'Vehicle.',
+    hero_desc:'Everything you need to know before making the most important mobility decision of your life. Includes a professional inspection checklist.',
+    meta_steps:'8 key steps',meta_types:'5 vehicle types',meta_cats:'7 inspection categories',meta_points:'80+ review points',
+    intro_quote:'"Buying your first vehicle isn\'t just a transaction — it\'s the beginning of your independence."',
+    sl_process:'The process',steps_title:'8 Steps Before\nBuying',
+    sl_options:'Options',tipos_title:'Which vehicle type\nis right for you?',
+    sl_costs:'Cost breakdown',budget_title:'Where does your money go?',
+    budget_intro:'The purchase price is just one part. These are the additional costs to consider when budgeting.',
+    bc_purchase:'Purchase price',bc_insurance:'Annual insurance',bc_fuel:'Fuel',bc_maint:'Maintenance',bc_tax:'Taxes / Registration',
+    sl_before_close:'Before closing',checklist_title:'Buying Checklist',
+    expert_badge:'🔍 Expert Inspector Mode',
+    insp_hero_title:'Professional\nVehicle\nInspection',
+    insp_hero_lead:'As a specialized examiner, I review each vehicle with systematic methodology. Use this interactive checklist when viewing the vehicle.',
+    progress_label:'Reviewed',btn_reset:'Reset',
+    chip_inspector:'Inspector',chip_vehicle:'Vehicle',chip_km:'Mi · Owners',chip_date:'Date',
+    btn_edit_data:'✎ Edit details',btn_save_report:'💾 Save report',btn_pdf:'⬇ PDF',btn_email:'✉ E-mail',btn_my_reports:'📋 My reports',
+    sl_evaluation:'Assessment',resumen_title:'Your Inspection Diagnosis',
+    stat_ok:'OK Points ✓',stat_defects:'Alerts detected',stat_pending:'Not reviewed',
+    sl_pro_tips:'Pro tips',tips_title:'What nobody\nwill tell you',
+    sl_avoid:'Avoid them',errores_title:'Most common mistakes\nfor beginners',
+    footer_text:'Beginner\'s Guide · Expert Inspection · 2025',
+    sev_critical:'Critical',sev_warning:'Important',sev_info:'Info',
+    expert_note_label:'Expert tip',
+    comment_label:'✎ Defect observation',
+    comment_placeholder:'Describe the defect observed, its location or estimated severity...',
+    btn_ok_label:'✓ OK',btn_defecto_label:'✗ Defect',
+    verdict_start:'Start reviewing points by marking ✓ OK or ✗ Defect on each item to get your diagnosis.',
+    verdict_critical:(n)=>`⚠️ ${n} CRITICAL defect(s) detected. Purchase is not recommended until these observations are resolved.`,
+    verdict_complete_def:(n)=>`Inspection complete. ${n} non-critical defect(s) found. Use them as negotiation leverage.`,
+    verdict_complete_ok:'✅ Inspection complete with no defects! The vehicle passed all checkpoints.',
+    verdict_progress:(pct,ok,def)=>`You\'re at ${pct}% (${ok} OK · ${def} with defects). Continue with the remaining points.`,
+    toast_saved_data:'✓ Data saved successfully',
+    toast_report_saved:'💾 Report saved successfully',
+    toast_pdf:'⬇ PDF downloaded',
+    toast_email:'✉ Opening mail client…',
+    toast_report_loaded:'✓ Report loaded',
+    toast_report_deleted:'Report deleted',
+    form_required:'⚠ Name, e-mail, make and model are required.',
+    reports_empty:'No saved reports yet.\nComplete an inspection and press Save report.',
+    reset_confirm:'Reset all inspection points?',
+    delete_confirm:'Delete this saved report?',
+    pdf_title:'EXPERT VEHICLE INSPECTION REPORT · 2025',
+    pdf_vehicle_label:'VEHICLE BEING INSPECTED',
+    pdf_inspector_label:'INSPECTOR DETAILS',
+    pdf_footer:'Report generated with Expert Inspector Guide · ',
+    pdf_disclaimer:'This report is informational and does not replace a certified inspection by a professional mechanic.',
+    pdf_critical_warn:(n)=>`⚠  ${n} CRITICAL DEFECT(S) FOUND — PURCHASE NOT RECOMMENDED`,
+    pdf_ok_label:'OK',pdf_def_label:'DEFECTS',pdf_pend_label:'PENDING',
+    email_subject:(veh)=>`Inspection Report — ${veh}`,
+    email_body:(name,veh,ok,def,crit,total)=>`Dear ${name},\n\nPlease find the inspection report for:\n${veh}\n\n--- SUMMARY ---\nReviewed: ${ok+def} of ${total}\n✓ OK: ${ok}\n✗ Defects: ${def}${crit>0?`\n⚠ CRITICAL: ${crit}\n\nPurchase is not recommended until critical defects are resolved.`:''}\n\nNote: For the full PDF report, use the PDF button in the guide.\n`,
+    cat_label:(n,t)=>`Category ${n} of ${t}`,
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════
+   CONTENT DATA (multilingual)
+═══════════════════════════════════════════════════════════ */
+const STEPS_DATA = [
+  { tag:{es:'Finanzas',pt:'Finanças',en:'Finances'}, h:{es:'Define tu presupuesto real',pt:'Defina seu orçamento real',en:'Define your real budget'}, p:{es:'No solo el precio de compra. Incluye seguro, mantenimiento, combustible, impuestos y revisiones. Una regla práctica: el vehículo no debe costar más del 15–20% de tu ingreso anual.',pt:'Não apenas o preço de compra. Inclua seguro, manutenção, combustível, impostos e revisões. Uma regra prática: o veículo não deve custar mais de 15–20% da sua renda anual.',en:'Not just the purchase price. Include insurance, maintenance, fuel, taxes and inspections. A practical rule: the vehicle should not cost more than 15–20% of your annual income.'} },
+  { tag:{es:'Necesidades',pt:'Necessidades',en:'Needs'}, h:{es:'¿Para qué lo usarás?',pt:'Para que você vai usá-lo?',en:'What will you use it for?'}, p:{es:'Ciudad o carretera, solo o con pasajeros, carga frecuente o no. Tu estilo de vida dicta qué tipo de vehículo tiene sentido — no al revés.',pt:'Cidade ou estrada, sozinho ou com passageiros, carga frequente ou não. Seu estilo de vida dita que tipo de veículo faz sentido — não o contrário.',en:'City or highway, alone or with passengers, frequent cargo or not. Your lifestyle dictates what type of vehicle makes sense — not the other way around.'} },
+  { tag:{es:'Investigación',pt:'Pesquisa',en:'Research'}, h:{es:'Compara modelos y marcas',pt:'Compare modelos e marcas',en:'Compare models and brands'}, p:{es:'Revisa foros, reseñas de usuarios reales y rankings de confiabilidad. Marcas con mayor historial de fiabilidad reducen costos a largo plazo.',pt:'Verifique fóruns, avaliações de usuários reais e rankings de confiabilidade. Marcas com maior histórico de confiabilidade reduzem custos a longo prazo.',en:'Check forums, real user reviews and reliability rankings. Brands with stronger reliability records reduce long-term costs.'} },
+  { tag:{es:'Decisión',pt:'Decisão',en:'Decision'}, h:{es:'Nuevo vs. Seminuevo',pt:'Novo vs. Seminovo',en:'New vs. Pre-owned'}, p:{es:'Un auto nuevo tiene garantía y cero uso, pero se deprecia hasta un 20% al salir del distribuidor. Un seminuevo bien elegido puede ser igual de confiable a menor costo.',pt:'Um carro novo tem garantia e zero uso, mas se deprecia até 20% ao sair da concessionária. Um seminovo bem escolhido pode ser igualmente confiável por menor custo.',en:'A new car has a warranty and zero use, but depreciates up to 20% leaving the dealer. A well-chosen pre-owned can be equally reliable at lower cost.'} },
+  { tag:{es:'Inspección',pt:'Inspeção',en:'Inspection'}, h:{es:'Prueba de manejo obligatoria',pt:'Test drive obrigatório',en:'Mandatory test drive'}, p:{es:'Nunca compres un vehículo sin manejarlo. Evalúa visibilidad, comodidad, ruidos, respuesta del freno y comportamiento en curvas.',pt:'Nunca compre um veículo sem dirigir. Avalie visibilidade, conforto, ruídos, resposta dos freios e comportamento em curvas.',en:'Never buy a vehicle without driving it. Evaluate visibility, comfort, noises, brake response and handling in curves.'} },
+  { tag:{es:'Seguridad',pt:'Segurança',en:'Security'}, h:{es:'Verifica historial y documentos',pt:'Verifique histórico e documentos',en:'Verify history and documents'}, p:{es:'Para seminuevos: solicita el VIN para verificar accidentes, revisa el historial de servicio y confirma que no tenga adeudos ni reportes de robo.',pt:'Para seminovos: solicite o VIN para verificar acidentes, revise o histórico de serviço e confirme que não tem débitos nem registros de roubo.',en:'For pre-owned: request the VIN to verify accidents, review service history and confirm there are no debts or theft reports.'} },
+  { tag:{es:'Negociación',pt:'Negociação',en:'Negotiation'}, h:{es:'Negocia con información',pt:'Negocie com informação',en:'Negotiate with information'}, p:{es:'Conoce el precio de mercado antes de hablar con el vendedor. El precio de lista casi siempre tiene margen de negociación. No tengas prisa — es tu mejor ventaja.',pt:'Conheça o preço de mercado antes de falar com o vendedor. O preço de tabela quase sempre tem margem de negociação. Não tenha pressa — é sua melhor vantagem.',en:'Know the market price before talking to the seller. The list price almost always has negotiation margin. Don\'t rush — it\'s your best advantage.'} },
+  { tag:{es:'Cierre',pt:'Fechamento',en:'Closing'}, h:{es:'Lee TODO antes de firmar',pt:'Leia TUDO antes de assinar',en:'Read EVERYTHING before signing'}, p:{es:'Tasas de interés, cargos ocultos, plazos del financiamiento y condiciones del seguro. Lo que no entiendes, pregúntalo. Lo que no te convence, no lo firmes.',pt:'Taxas de juros, encargos ocultos, prazos de financiamento e condições do seguro. O que não entender, pergunte. O que não te convencer, não assine.',en:'Interest rates, hidden charges, financing terms and insurance conditions. What you don\'t understand, ask. What doesn\'t convince you, don\'t sign.'} }
+];
+
+const TIPOS_DATA = [
+  { icon:'🚗', h:{es:'Sedán',pt:'Sedã',en:'Sedan'}, p:{es:'Ideal para ciudad y carretera. Bajo consumo, fácil estacionamiento y gran disponibilidad de repuestos.',pt:'Ideal para cidade e estrada. Baixo consumo, fácil estacionamento e grande disponibilidade de peças.',en:'Ideal for city and highway. Low consumption, easy parking and great parts availability.'}, badge:{es:'Recomendado principiantes',pt:'Recomendado iniciantes',en:'Recommended for beginners'} },
+  { icon:'🚙', h:{es:'Hatchback',pt:'Hatchback',en:'Hatchback'}, p:{es:'Compacto y ágil. Más espacio de carga que un sedán en menor tamaño. Perfecto para uso urbano.',pt:'Compacto e ágil. Mais espaço de carga que um sedã em menor tamanho. Perfeito para uso urbano.',en:'Compact and agile. More cargo space than a sedan in a smaller package. Perfect for urban use.'}, badge:{es:'Gran relación valor/espacio',pt:'Ótima relação valor/espaço',en:'Great value/space ratio'} },
+  { icon:'🛻', h:{es:'SUV / Crossover',pt:'SUV / Crossover',en:'SUV / Crossover'}, p:{es:'Versátil, con mayor altura y capacidad. Mejor visibilidad al manejar. Consume más combustible.',pt:'Versátil, com maior altura e capacidade. Melhor visibilidade ao dirigir. Consome mais combustível.',en:'Versatile, with greater height and capacity. Better driving visibility. Higher fuel consumption.'}, badge:{es:'Familias y aventura',pt:'Famílias e aventura',en:'Families and adventure'} },
+  { icon:'⚡', h:{es:'Eléctrico / Híbrido',pt:'Elétrico / Híbrido',en:'Electric / Hybrid'}, p:{es:'Menor costo operativo a largo plazo. Requiere infraestructura de carga. Gran opción si manejas en ciudad.',pt:'Menor custo operacional a longo prazo. Requer infraestrutura de carregamento. Ótima opção se você dirige na cidade.',en:'Lower long-term operating cost. Requires charging infrastructure. Great option for city driving.'}, badge:{es:'Inversión futuro',pt:'Investimento no futuro',en:'Future investment'} },
+  { icon:'🚐', h:{es:'Pick-up / Van',pt:'Pick-up / Van',en:'Pick-up / Van'}, p:{es:'Para trabajo o transporte de carga. Maniobrabilidad limitada en ciudad pero altamente funcional.',pt:'Para trabalho ou transporte de carga. Manobrabilidade limitada na cidade, mas altamente funcional.',en:'For work or cargo transport. Limited maneuverability in the city but highly functional.'}, badge:{es:'Uso laboral / carga',pt:'Uso profissional / carga',en:'Work / cargo use'} }
+];
+
+const CHECKLIST_DATA = [
+  {es:'Presupuesto total calculado (no solo precio)',pt:'Orçamento total calculado (não apenas o preço)',en:'Total budget calculated (not just price)'},
+  {es:'Comparaste al menos 3 modelos diferentes',pt:'Comparou pelo menos 3 modelos diferentes',en:'Compared at least 3 different models'},
+  {es:'Hiciste prueba de manejo',pt:'Fez test drive',en:'Did a test drive'},
+  {es:'Verificaste historial del vehículo (seminuevo)',pt:'Verificou histórico do veículo (seminovo)',en:'Verified vehicle history (pre-owned)'},
+  {es:'Revisaste precio de mercado actualizado',pt:'Verificou o preço de mercado atualizado',en:'Checked current market price'},
+  {es:'Cotizaste seguro con al menos 2 aseguradoras',pt:'Cotou seguro com pelo menos 2 seguradoras',en:'Got insurance quotes from at least 2 insurers'},
+  {es:'Confirmaste disponibilidad de refacciones',pt:'Confirmou disponibilidade de peças de reposição',en:'Confirmed parts availability'},
+  {es:'Revisaste costos de mantenimiento del modelo',pt:'Verificou custos de manutenção do modelo',en:'Checked model maintenance costs'},
+  {es:'Leíste condiciones del financiamiento completo',pt:'Leu as condições completas do financiamento',en:'Read full financing terms'},
+  {es:'Verificaste documentos (factura, tenencia, etc.)',pt:'Verificou documentos (nota fiscal, IPVA, etc.)',en:'Verified documents (title, registration, etc.)'},
+  {es:'Consultaste a alguien de confianza o mecánico',pt:'Consultou alguém de confiança ou mecânico',en:'Consulted a trusted person or mechanic'},
+  {es:'Negociaste el precio antes de firmar',pt:'Negociou o preço antes de assinar',en:'Negotiated the price before signing'}
+];
+
+const TIPS_DATA = [
+  { h:{es:'La depreciación es tu mejor aliada',pt:'A depreciação é sua melhor aliada',en:'Depreciation is your best ally'}, p:{es:'Un auto de 2–3 años con buen historial puede costar 30–40% menos que uno nuevo con prestaciones similares.',pt:'Um carro de 2–3 anos com bom histórico pode custar 30–40% menos que um novo com desempenho similar.',en:'A 2–3 year old car with good history can cost 30–40% less than a new one with similar specs.'} },
+  { h:{es:'El financiamiento puede costarte el doble',pt:'O financiamento pode te custar o dobro',en:'Financing can cost you double'}, p:{es:'Un crédito a tasa alta puede significar pagar el doble del precio original. Calcula el costo total, no solo la mensualidad.',pt:'Um crédito a taxa alta pode significar pagar o dobro do preço original. Calcule o custo total, não apenas a parcela.',en:'A high-rate loan can mean paying double the original price. Calculate total cost, not just the monthly payment.'} },
+  { h:{es:'Lleva siempre un mecánico de confianza',pt:'Leve sempre um mecânico de confiança',en:'Always bring a trusted mechanic'}, p:{es:'Una revisión previa por un especialista puede costarte poco y ahorrarte mucho. Nunca la omitas en seminuevos.',pt:'Uma revisão prévia por um especialista pode custar pouco e economizar muito. Nunca a omita em seminovos.',en:'A pre-purchase review by a specialist may cost little and save you a lot. Never skip it for pre-owned vehicles.'} },
+  { h:{es:'El color afecta el precio de reventa',pt:'A cor afeta o preço de revenda',en:'Color affects resale value'}, p:{es:'Colores neutros (blanco, gris, negro) tienen mayor demanda en el mercado de segunda mano.',pt:'Cores neutras (branco, cinza, preto) têm maior demanda no mercado de segunda mão.',en:'Neutral colors (white, grey, black) have higher demand in the used car market.'} },
+  { h:{es:'No decidas el mismo día',pt:'Não decida no mesmo dia',en:'Don\'t decide the same day'}, p:{es:'La presión del vendedor es una técnica de venta. Tómate al menos 24 horas para reflexionar.',pt:'A pressão do vendedor é uma técnica de venda. Reserve pelo menos 24 horas para refletir.',en:'Seller pressure is a sales technique. Take at least 24 hours to think it over.'} },
+  { h:{es:'Busca fuera del distribuidor',pt:'Busque fora da concessionária',en:'Look beyond the dealership'}, p:{es:'Las plataformas de autos semi-nuevos entre particulares o certificadas pueden ofrecer mejores precios.',pt:'Plataformas de carros seminovos entre particulares ou certificadas podem oferecer melhores preços.',en:'Private-party or certified pre-owned platforms can offer better prices than dealerships.'} }
+];
+
+const ERRORES_DATA = [
+  {es:'Comprar por emoción, no por necesidad real',pt:'Comprar por emoção, não por necessidade real',en:'Buying based on emotion, not real need'},
+  {es:'No considerar los costos de mantenimiento del modelo',pt:'Não considerar os custos de manutenção do modelo',en:'Not considering the model\'s maintenance costs'},
+  {es:'Ignorar las tasas de interés del financiamiento',pt:'Ignorar as taxas de juros do financiamento',en:'Ignoring financing interest rates'},
+  {es:'No hacer la prueba de manejo',pt:'Não fazer o test drive',en:'Not doing a test drive'},
+  {es:'Confiar solo en la palabra del vendedor',pt:'Confiar apenas na palavra do vendedor',en:'Trusting only the seller\'s word'},
+  {es:'Comprar el vehículo más caro que "alcanza" su crédito',pt:'Comprar o veículo mais caro que "cabe" no crédito',en:'Buying the most expensive vehicle the credit "fits"'},
+  {es:'No verificar el historial de un seminuevo',pt:'Não verificar o histórico de um seminovo',en:'Not verifying the history of a pre-owned vehicle'},
+  {es:'Omitir la inspección técnica profesional',pt:'Omitir a inspeção técnica profissional',en:'Skipping the professional technical inspection'}
+];
+
+/* ═══════════════════════════════════════════════════════════
+   INSPECTION CATEGORIES DATA (trilingual)
+═══════════════════════════════════════════════════════════ */
+const CATS = [
+  {
+    id:'docs', icon:'📋', iconBg:'#eef3fb', catColor:'var(--blue)',
+    h:{es:'Documentación Legal',pt:'Documentação Legal',en:'Legal Documentation'},
+    p:{es:'Antes de ver el auto, verifica los papeles. Un vehículo sin documentación en orden puede significar problemas legales, deudas ocultas o peor: un auto robado. Nunca omitas este paso.',pt:'Antes de ver o carro, verifique os documentos. Um veículo sem documentação em ordem pode significar problemas legais, dívidas ocultas ou pior: um carro roubado. Nunca pule esta etapa.',en:'Before viewing the car, verify the paperwork. A vehicle without proper documentation can mean legal issues, hidden debts or worse: a stolen car. Never skip this step.'},
+    note:{es:'Nunca entregues dinero antes de verificar los documentos. Un vendedor serio no tendrá problema en esperar mientras realizas las verificaciones. Si presionan para cerrar rápido, es una señal de alerta.',pt:'Nunca entregue dinheiro antes de verificar os documentos. Um vendedor sério não terá problema em esperar enquanto você realiza as verificações. Se pressionarem para fechar rápido, é um sinal de alerta.',en:'Never hand over money before verifying documents. A serious seller won\'t mind waiting while you run checks. If they pressure you to close quickly, that\'s a red flag.'},
+    items:[
+      {sev:'critical', t:{es:'Factura original o título de propiedad',pt:'Nota fiscal original ou título de propriedade',en:'Original invoice or title of ownership'}, d:{es:'Verifica que el nombre del vendedor coincida con el de la factura. Exige original, no copias.',pt:'Verifique que o nome do vendedor coincida com o da nota fiscal. Exija original, não cópias.',en:'Verify the seller\'s name matches the invoice. Demand originals, not copies.'}},
+      {sev:'critical', t:{es:'VIN coincide en todos los documentos',pt:'VIN coincide em todos os documentos',en:'VIN matches across all documents'}, d:{es:'El número de serie del motor, tablero y factura deben ser idénticos. Cualquier diferencia es señal de alerta.',pt:'O número de série do motor, painel e nota fiscal devem ser idênticos. Qualquer diferença é sinal de alerta.',en:'The serial number on the engine, dashboard and invoice must be identical. Any difference is a red flag.'}},
+      {sev:'critical', t:{es:'Verificación de reporte de robo (VIN check)',pt:'Verificação de relatório de roubo (VIN check)',en:'Theft report verification (VIN check)'}, d:{es:'Usa plataformas oficiales para verificar que el vehículo no esté reportado como robado.',pt:'Use plataformas oficiais para verificar que o veículo não esteja registrado como roubado.',en:'Use official platforms to verify the vehicle is not reported as stolen.'}},
+      {sev:'warning', t:{es:'Tenencia / impuesto vehicular al corriente',pt:'IPVA / imposto veicular em dia',en:'Vehicle tax up to date'}, d:{es:'Solicita comprobante de pago. Los adeudos de tenencia se heredan al nuevo propietario.',pt:'Solicite comprovante de pagamento. Os débitos de IPVA são herdados pelo novo proprietário.',en:'Request proof of payment. Vehicle tax debts transfer to the new owner.'}},
+      {sev:'warning', t:{es:'Verificación de multas e infracciones',pt:'Verificação de multas e infrações',en:'Fines and violations check'}, d:{es:'Consulta en el sistema de infracciones local. Las multas sin pagar también pueden heredarse.',pt:'Consulte o sistema de multas local. As multas não pagas também podem ser herdadas.',en:'Check the local fines system. Unpaid fines can also transfer to the new owner.'}},
+      {sev:'critical', t:{es:'Libre de gravamen / sin prenda',pt:'Livre de ônus / sem alienação',en:'Free of liens / no encumbrances'}, d:{es:'El auto no debe tener un crédito activo a nombre de otra persona. Solicita carta de liberación si aplica.',pt:'O carro não deve ter um crédito ativo em nome de outra pessoa. Solicite carta de liberação se aplicável.',en:'The car must not have an active loan in another person\'s name. Request a release letter if applicable.'}},
+      {sev:'info', t:{es:'Historial de servicio documentado',pt:'Histórico de serviço documentado',en:'Documented service history'}, d:{es:'Bitácora de mantenimientos, cambios de aceite, reparaciones. Ausencia de registros = historial desconocido.',pt:'Registro de manutenções, trocas de óleo, reparos. Ausência de registros = histórico desconhecido.',en:'Maintenance log, oil changes, repairs. Absence of records = unknown history.'}},
+      {sev:'warning', t:{es:'Tarjeta de circulación vigente',pt:'CRLV / documentação de circulação vigente',en:'Valid registration document'}, d:{es:'Verifica que los datos coincidan con el vehículo físico y no esté vencida.',pt:'Verifique que os dados coincidam com o veículo físico e que não esteja vencida.',en:'Verify data matches the physical vehicle and it is not expired.'}}
+    ]
+  },
+  {
+    id:'exterior', icon:'🚗', iconBg:'#FDF0EA', catColor:'var(--rust)',
+    h:{es:'Estado Exterior',pt:'Estado Exterior',en:'Exterior Condition'},
+    p:{es:'El exterior habla de la historia del vehículo. Revisa bajo luz natural, preferentemente de día y en espacio abierto. Un auto visto de noche o en lugar cerrado puede ocultar daños significativos.',pt:'O exterior fala da história do veículo. Revise sob luz natural, de preferência durante o dia e em espaço aberto. Um carro visto à noite ou em lugar fechado pode ocultar danos significativos.',en:'The exterior tells the vehicle\'s history. Inspect under natural light, preferably daytime in an open space. A car seen at night or indoors can hide significant damage.'},
+    note:{es:'Usa un imán de neodimio envuelto en tela para detectar masilla. Si el imán no pega en alguna zona de la carrocería, hay relleno debajo. Esto delata reparaciones de golpe.',pt:'Use um ímã de neodímio envolto em tecido para detectar massa de reparação. Se o ímã não grudar em alguma zona da carroceria, há enchimento abaixo. Isso denuncia reparos de colisão.',en:'Use a neodymium magnet wrapped in cloth to detect body filler. If the magnet doesn\'t stick to an area of the bodywork, there is filler underneath. This reveals collision repairs.'},
+    items:[
+      {sev:'critical', t:{es:'Alineación de paneles y puertas',pt:'Alinhamento de painéis e portas',en:'Panel and door alignment'}, d:{es:'Observa desde el frente y costados si las puertas, cofre y cajuela están alineados uniformemente. Desalineaciones indican reparación de choque.',pt:'Observe de frente e de lado se as portas, capô e porta-malas estão alinhados uniformemente. Desalinhamentos indicam reparação de colisão.',en:'Observe from front and sides if doors, hood and trunk are uniformly aligned. Misalignments indicate collision repair.'}},
+      {sev:'warning', t:{es:'Uniformidad del color en toda la carrocería',pt:'Uniformidade da cor em toda a carroceria',en:'Color uniformity across bodywork'}, d:{es:'Busca diferencias de tono o textura en la pintura bajo luz directa. Partes repintadas brillan diferente o muestran micro-textura distinta.',pt:'Procure diferenças de tom ou textura na pintura sob luz direta. Partes repintadas brilham diferente ou mostram micro-textura distinta.',en:'Look for tone or texture differences in the paint under direct light. Repainted parts shine differently or show a different micro-texture.'}},
+      {sev:'warning', t:{es:'Golpes, abolladuras y rayaduras',pt:'Amassados, arranhões e riscos',en:'Dents, dings and scratches'}, d:{es:'Palpa con la mano la superficie de cada panel. Las manos detectan irregularidades que los ojos pasan por alto (masilla de relleno).',pt:'Passe a mão pela superfície de cada painel. As mãos detectam irregularidades que os olhos passam despercebidos (massa de reparação).',en:'Run your hand over each panel surface. Hands detect irregularities that eyes miss (body filler).'}},
+      {sev:'critical', t:{es:'Presencia de óxido o corrosión',pt:'Presença de ferrugem ou corrosão',en:'Rust or corrosion present'}, d:{es:'Revisa bordes de puertas, piso del auto, arcos de las llantas y zona debajo de los faros. La corrosión en estructura es grave.',pt:'Verifique bordas de portas, piso do carro, arcos dos pneus e área abaixo dos faróis. A corrosão na estrutura é grave.',en:'Check door edges, car floor, wheel arches and area under headlights. Structural corrosion is serious.'}},
+      {sev:'warning', t:{es:'Estado del parabrisas y cristales',pt:'Estado do para-brisa e vidros',en:'Windshield and glass condition'}, d:{es:'Busca grietas, astillas o rayaduras profundas. Una grieta en el campo visual del conductor puede ser motivo de infracción y riesgo.',pt:'Procure rachaduras, lascas ou arranhões profundos. Uma rachadura no campo visual do motorista pode ser motivo de infração e risco.',en:'Look for cracks, chips or deep scratches. A crack in the driver\'s visual field can be a violation and risk.'}},
+      {sev:'critical', t:{es:'Estado de las llantas (desgaste y presión)',pt:'Estado dos pneus (desgaste e pressão)',en:'Tire condition (wear and pressure)'}, d:{es:'El desgaste debe ser uniforme. Desgaste solo en el centro = sobreinflado. Solo en bordes = subinflado. Desgaste asimétrico = problema de alineación o suspensión.',pt:'O desgaste deve ser uniforme. Desgaste apenas no centro = superdimensionado. Apenas nas bordas = subdimensionado. Desgaste assimétrico = problema de alinhamento ou suspensão.',en:'Wear should be uniform. Wear only in center = over-inflated. Only on edges = under-inflated. Asymmetric wear = alignment or suspension problem.'}},
+      {sev:'info', t:{es:'Llanta de refacción / neumático de repuesto',pt:'Estepe em boas condições',en:'Spare tire in good condition'}, d:{es:'Verifica que exista llanta de repuesto en buenas condiciones, gato y llave de ruedas.',pt:'Verifique que exista estepe em boas condições, macaco e chave de roda.',en:'Verify there is a spare tire in good condition, jack and wheel wrench.'}},
+      {sev:'warning', t:{es:'Luces delanteras y traseras completas',pt:'Luzes dianteiras e traseiras completas',en:'Front and rear lights complete'}, d:{es:'Enciende todas las luces: cortas, largas, antiniebla, intermitentes, reversa y emergencias. Verifica que los faros no estén amarillentos o empañados por dentro.',pt:'Acenda todas as luzes: baixas, altas, neblina, piscas, ré e emergência. Verifique que os faróis não estejam amarelados ou embaçados por dentro.',en:'Turn on all lights: low, high beam, fog, turn signals, reverse and hazards. Check headlights are not yellowed or fogged internally.'}},
+      {sev:'info', t:{es:'Limpiadores y limpiaparabrisas',pt:'Limpadores de para-brisa',en:'Wipers and washers'}, d:{es:'Activa los limpiaparabrisas y el sistema de lavado. Las plumas no deben rayar el cristal ni dejar franjas.',pt:'Ative os limpadores e o sistema de lavagem. As palhetas não devem riscar o vidro nem deixar faixas.',en:'Activate wipers and wash system. Blades must not scratch the glass or leave streaks.'}},
+      {sev:'critical', t:{es:'Revisión del piso / bastidor desde abajo',pt:'Revisão do piso / chassi por baixo',en:'Floor / chassis inspection from below'}, d:{es:'Si es posible, revisa el bastidor y el piso. Busca soldaduras irregulares, óxido estructural o reparaciones de siniestro.',pt:'Se possível, revise o chassi e o piso. Procure soldas irregulares, ferrugem estrutural ou reparações de sinistro.',en:'If possible, inspect the chassis and floor. Look for irregular welds, structural rust or accident repairs.'}}
+    ]
+  },
+  {
+    id:'interior', icon:'🪑', iconBg:'#F3EEF9', catColor:'var(--purple,#5A3A7E)',
+    h:{es:'Estado Interior',pt:'Estado Interior',en:'Interior Condition'},
+    p:{es:'El habitáculo refleja cómo fue usado y cuidado el vehículo. Un interior descuidado muchas veces indica lo mismo del mantenimiento mecánico. Revisa con calma, siéntate en todas las plazas.',pt:'O habitáculo reflete como o veículo foi usado e cuidado. Um interior descuidado muitas vezes indica o mesmo da manutenção mecânica. Revise com calma, sente-se em todos os lugares.',en:'The cabin reflects how the vehicle was used and cared for. A neglected interior often indicates the same about mechanical maintenance. Review calmly, sit in all seats.'},
+    note:{es:'Revisa debajo de los tapetes el piso metálico. Si hay óxido o indicios de humedad, el vehículo puede haber estado inundado. Esto causa fallas eléctricas costosas y corrosión estructural.',pt:'Verifique sob os tapetes o piso metálico. Se houver ferrugem ou sinais de umidade, o veículo pode ter sido inundado. Isso causa falhas elétricas custosas e corrosão estrutural.',en:'Check the metal floor under the mats. If there is rust or moisture signs, the vehicle may have been flooded. This causes costly electrical failures and structural corrosion.'},
+    items:[
+      {sev:'warning', t:{es:'Olor interior (humedad, quemado, tabaco)',pt:'Odor interior (umidade, queimado, tabaco)',en:'Interior odor (damp, burnt, tobacco)'}, d:{es:'Un olor a humedad indica filtraciones de agua. Olor a quemado puede señalar problemas eléctricos. Ambos son alertas serias.',pt:'Um odor de umidade indica infiltrações de água. Odor de queimado pode sinalizar problemas elétricos. Ambos são alertas sérios.',en:'A damp smell indicates water leaks. Burnt smell may signal electrical problems. Both are serious alerts.'}},
+      {sev:'info', t:{es:'Estado de asientos y tapicería',pt:'Estado dos bancos e estofamento',en:'Seat and upholstery condition'}, d:{es:'Busca desgarres, manchas permanentes, resortes rotos o asientos que no ajusten correctamente.',pt:'Procure rasgos, manchas permanentes, molas quebradas ou bancos que não ajustem corretamente.',en:'Look for tears, permanent stains, broken springs or seats that don\'t adjust properly.'}},
+      {sev:'critical', t:{es:'Funcionamiento de todos los cinturones',pt:'Funcionamento de todos os cintos de segurança',en:'All seatbelts functioning'}, d:{es:'Jala y suelta cada cinturón. Deben retraerse solos y bloquear al jalón brusco. Un cinturón que falla es inaceptable.',pt:'Puxe e solte cada cinto. Devem recolher sozinhos e travar ao puxão brusco. Um cinto com falha é inaceitável.',en:'Pull and release each seatbelt. They must retract by themselves and lock on sudden pull. A failing seatbelt is unacceptable.'}},
+      {sev:'critical', t:{es:'Panel de instrumentos y testigos de luz',pt:'Painel de instrumentos e avisos luminosos',en:'Instrument panel and warning lights'}, d:{es:'Al encender, todos los testigos deben iluminarse y apagarse. Si alguno permanece encendido (especialmente "check engine") investiga antes de comprar.',pt:'Ao ligar, todos os avisos devem iluminar e apagar. Se algum permanecer aceso (especialmente "check engine") investigue antes de comprar.',en:'When starting, all warning lights should illuminate then turn off. If any remain on (especially check engine) investigate before buying.'}},
+      {sev:'info', t:{es:'Funcionamiento de ventanillas eléctricas',pt:'Funcionamento de vidros elétricos',en:'Power windows functioning'}, d:{es:'Sube y baja cada ventanilla. Deben operar suavemente, sin ruidos y sin detenerse a la mitad.',pt:'Suba e desça cada vidro. Devem operar suavemente, sem ruídos e sem parar no meio.',en:'Raise and lower each window. They must operate smoothly, without noise and without stopping mid-way.'}},
+      {sev:'info', t:{es:'Estado del tablero y plásticos interiores',pt:'Estado do painel e plásticos interiores',en:'Dashboard and interior plastic condition'}, d:{es:'Busca grietas en el tablero (exposición solar excesiva) y plásticos sueltos o rotos. Revela el historial de cuidado.',pt:'Procure rachaduras no painel (exposição solar excessiva) e plásticos soltos ou quebrados. Revela o histórico de cuidado.',en:'Look for cracks in the dashboard (excessive sun exposure) and loose or broken plastics. Reveals care history.'}},
+      {sev:'warning', t:{es:'Pedales y alfombras en buen estado',pt:'Pedais e tapetes em bom estado',en:'Pedals and carpet in good condition'}, d:{es:'El desgaste excesivo en pedales o alfombra agujerada indica más kilometraje del declarado.',pt:'O desgaste excessivo nos pedais ou tapete furado indica mais quilometragem do declarado.',en:'Excessive pedal wear or a holed carpet indicates more mileage than declared.'}},
+      {sev:'info', t:{es:'Sistema de audio y pantalla',pt:'Sistema de áudio e tela',en:'Audio system and screen'}, d:{es:'Verifica que el radio, pantalla, bluetooth y cámara de reversa (si aplica) funcionen correctamente.',pt:'Verifique que o rádio, tela, bluetooth e câmera de ré (se aplicável) funcionem corretamente.',en:'Verify the radio, screen, bluetooth and reverse camera (if applicable) work correctly.'}},
+      {sev:'warning', t:{es:'Estado de la cajuela / maletero',pt:'Estado do porta-malas',en:'Trunk / boot condition'}, d:{es:'Busca humedad, manchas de fluidos o herrumbre. Un maletero húmedo puede indicar filtraciones.',pt:'Procure umidade, manchas de fluidos ou ferrugem. Um porta-malas úmido pode indicar infiltrações.',en:'Look for moisture, fluid stains or rust. A damp trunk may indicate leaks.'}},
+      {sev:'info', t:{es:'Cierre centralizado y llaves adicionales',pt:'Travamento centralizado e chaves adicionais',en:'Central locking and spare keys'}, d:{es:'Verifica que el sistema de cierre funcione desde control remoto y físicamente. Solicita todas las llaves existentes.',pt:'Verifique que o sistema de travamento funcione pelo controle remoto e fisicamente. Solicite todas as chaves existentes.',en:'Verify the locking system works from remote and physically. Request all existing keys.'}}
+    ]
+  },
+  {
+    id:'motor', icon:'⚙️', iconBg:'#EAF4EE', catColor:'var(--green)',
+    h:{es:'Mecánica y Motor',pt:'Mecânica e Motor',en:'Mechanics & Engine'},
+    p:{es:'El corazón del vehículo. Revisa en frío primero (antes de arrancar) y luego en caliente. Un motor que se enciende solo en caliente puede estar ocultando problemas de arranque. Lleva un trapo limpio.',pt:'O coração do veículo. Revise a frio primeiro (antes de ligar) e depois a quente. Um motor que só liga a quente pode estar ocultando problemas de partida. Leve um pano limpo.',en:'The heart of the vehicle. Inspect cold first (before starting) then warm. An engine that only starts when warm may be hiding starting problems. Bring a clean cloth.'},
+    note:{es:'Lleva siempre un trapo blanco limpio. Limpia la varilla del aceite. Si al presionar el trapo contra el tubo de escape sale humo negro espeso, hay problemas de combustión.',pt:'Leve sempre um pano branco limpo. Limpe a vareta do óleo. Se ao pressionar o pano contra o escapamento sair fumaça preta espessa, há problemas de combustão.',en:'Always bring a clean white cloth. Wipe the oil dipstick. If pressing the cloth against the exhaust pipe produces thick black smoke, there are combustion problems.'},
+    items:[
+      {sev:'critical', t:{es:'Color y nivel del aceite del motor',pt:'Cor e nível do óleo do motor',en:'Engine oil color and level'}, d:{es:'El aceite limpio es ámbar claro. Negro espeso = cambio pendiente. Espuma blanca = mezcla con agua (alerta de junta de culata).',pt:'O óleo limpo é âmbar claro. Preto espesso = troca pendente. Espuma branca = mistura com água (alerta de junta de cabeçote).',en:'Clean oil is light amber. Thick black = change needed. White foam = mixed with water (head gasket alert).'}},
+      {sev:'critical', t:{es:'Nivel y color del líquido refrigerante',pt:'Nível e cor do líquido de arrefecimento',en:'Coolant level and color'}, d:{es:'Debe estar entre mínimo y máximo. Color verdoso/rosado claro normal. Marrón oscuro o con aceite = problemas internos.',pt:'Deve estar entre mínimo e máximo. Cor esverdeada/rosada clara é normal. Marrom escuro ou com óleo = problemas internos.',en:'Must be between min and max. Greenish/light pink color is normal. Dark brown or with oil = internal problems.'}},
+      {sev:'critical', t:{es:'Fugas visibles de fluidos bajo el capó',pt:'Vazamentos visíveis de fluidos sob o capô',en:'Visible fluid leaks under hood'}, d:{es:'Rastros de aceite, refrigerante, líquido de dirección o combustible en mangueras y conexiones son señales de reparación inminente.',pt:'Rastros de óleo, arrefecimento, fluido de direção ou combustível em mangueiras e conexões são sinais de reparação iminente.',en:'Traces of oil, coolant, steering fluid or fuel on hoses and connections are signs of imminent repair.'}},
+      {sev:'critical', t:{es:'Fugas en el piso donde estaba estacionado',pt:'Vazamentos no piso onde estava estacionado',en:'Leaks on floor where parked'}, d:{es:'Antes de mover el auto, revisa el piso debajo. Manchas de aceite, refrigerante o combustible son indicadores claros de fuga activa.',pt:'Antes de mover o carro, revise o piso abaixo. Manchas de óleo, arrefecimento ou combustível são indicadores claros de vazamento ativo.',en:'Before moving the car, check the floor below. Oil, coolant or fuel stains are clear indicators of active leaks.'}},
+      {sev:'critical', t:{es:'Ruidos al arrancar (golpeteo, silbido, chirrido)',pt:'Ruídos ao ligar (batidas, assobio, chiado)',en:'Starting noises (knocking, hissing, squealing)'}, d:{es:'Un golpeteo metálico al arrancar puede indicar desgaste de bielas. Silbido = posible fuga de vacío. Chirrido = banda serpentina o polea.',pt:'Uma batida metálica ao ligar pode indicar desgaste de bielas. Assobio = possível vazamento de vácuo. Chiado = correia ou polia.',en:'Metallic knocking on startup may indicate connecting rod wear. Hissing = possible vacuum leak. Squealing = serpentine belt or pulley.'}},
+      {sev:'warning', t:{es:'Sistema de carga (batería/alternador)',pt:'Sistema de carga (bateria/alternador)',en:'Charging system (battery/alternator)'}, d:{es:'Al encender, el testigo de batería debe apagarse. Una batería que no retiene carga o alternador débil son costos inmediatos.',pt:'Ao ligar, o aviso de bateria deve apagar. Uma bateria que não retém carga ou alternador fraco são custos imediatos.',en:'When starting, the battery warning should turn off. A battery that doesn\'t hold charge or a weak alternator are immediate costs.'}},
+      {sev:'warning', t:{es:'Estado de mangueras y bandas',pt:'Estado de mangueiras e correias',en:'Hose and belt condition'}, d:{es:'Busca grietas, endurecimiento o ablandamiento en mangueras. Las bandas no deben mostrar deshilachado o grietas visibles.',pt:'Procure rachaduras, endurecimento ou amolecimento em mangueiras. As correias não devem mostrar desgaste ou rachaduras visíveis.',en:'Look for cracks, hardening or softening in hoses. Belts must not show fraying or visible cracks.'}},
+      {sev:'critical', t:{es:'Humo del escape',pt:'Fumaça do escapamento',en:'Exhaust smoke'}, d:{es:'Azulado = quema aceite. Blanco espeso en caliente = refrigerante en cámara. Negro = mezcla rica. Solo vapor al arrancar en frío es normal.',pt:'Azulado = queima óleo. Branco espesso a quente = arrefecimento na câmara. Preto = mistura rica. Apenas vapor ao ligar a frio é normal.',en:'Bluish = burning oil. Thick white when hot = coolant in combustion chamber. Black = rich mixture. Only steam when cold starting is normal.'}},
+      {sev:'warning', t:{es:'Nivel del líquido de transmisión',pt:'Nível do fluido de transmissão',en:'Transmission fluid level'}, d:{es:'En automáticos, verificar con el motor caliente y encendido. Color rojo transparente = bien. Marrón oscuro = cambio urgente.',pt:'Em automáticos, verificar com o motor quente e ligado. Cor vermelho transparente = bem. Marrom escuro = troca urgente.',en:'In automatics, check with engine warm and running. Transparent red = good. Dark brown = urgent change.'}},
+      {sev:'critical', t:{es:'Comportamiento de la transmisión en prueba',pt:'Comportamento da transmissão em teste',en:'Transmission behavior during test'}, d:{es:'Los cambios deben ser suaves y progresivos. Sacudidas, golpes o tirones al cambiar marcha son señales de desgaste o necesidad de servicio.',pt:'As trocas devem ser suaves e progressivas. Solavancos, golpes ou puxões ao trocar marcha são sinais de desgaste ou necessidade de serviço.',en:'Gear changes must be smooth and progressive. Jolts, bangs or pulls when changing gears are signs of wear or needed service.'}}
+    ]
+  },
+  {
+    id:'frenos', icon:'🛑', iconBg:'#FBF0EE', catColor:'var(--red)',
+    h:{es:'Frenos y Suspensión',pt:'Freios e Suspensão',en:'Brakes & Suspension'},
+    p:{es:'Son los sistemas directamente responsables de tu seguridad. Nunca comprometas en esta categoría. Un vehículo que no frena bien o que maneja inestable es un riesgo real.',pt:'São os sistemas diretamente responsáveis pela sua segurança. Nunca comprometa nesta categoria. Um veículo que não freia bem ou que dirige de forma instável é um risco real.',en:'These systems are directly responsible for your safety. Never compromise on this category. A vehicle that doesn\'t brake well or handles unstably is a real risk.'},
+    note:{es:'Al frenar en prueba de manejo, hazlo en línea recta sobre asfalto seco. El auto debe detenerse recto sin jalarse a ningún lado. Si se va hacia un lado, hay diferencia de presión entre frenos — problema que puede causar accidentes.',pt:'Ao frear no test drive, faça-o em linha reta sobre asfalto seco. O carro deve parar reto sem puxar para nenhum lado. Se puxar para um lado, há diferença de pressão entre freios — problema que pode causar acidentes.',en:'When braking during the test drive, do it in a straight line on dry asphalt. The car must stop straight without pulling to either side. Pulling to one side means uneven brake pressure — a problem that can cause accidents.'},
+    items:[
+      {sev:'critical', t:{es:'Nivel del líquido de frenos',pt:'Nível do fluido de freios',en:'Brake fluid level'}, d:{es:'Debe estar entre MIN y MAX. Nivel muy bajo puede indicar fuga en el sistema o pastillas muy desgastadas.',pt:'Deve estar entre MÍN e MÁX. Nível muito baixo pode indicar vazamento no sistema ou pastilhas muito desgastadas.',en:'Must be between MIN and MAX. Very low level may indicate a system leak or severely worn brake pads.'}},
+      {sev:'critical', t:{es:'Respuesta del pedal de freno',pt:'Resposta do pedal de freio',en:'Brake pedal response'}, d:{es:'El pedal debe ser firme al presionar. Si se hunde hasta el fondo o se siente esponjoso, hay aire en el sistema o fuga interna.',pt:'O pedal deve ser firme ao pressionar. Se afundar até o fundo ou parecer esponjoso, há ar no sistema ou vazamento interno.',en:'The pedal must feel firm when pressed. If it sinks to the floor or feels spongy, there is air in the system or an internal leak.'}},
+      {sev:'critical', t:{es:'Grosor de pastillas y discos (visual)',pt:'Espessura de pastilhas e discos (visual)',en:'Pad and disc thickness (visual)'}, d:{es:'Observa a través de los rines. Las pastillas no deben tener menos de 3mm. Los discos no deben tener ranuras profundas o bordes con escalón notable.',pt:'Observe através das rodas. As pastilhas não devem ter menos de 3mm. Os discos não devem ter ranhuras profundas ou bordas com degrau notável.',en:'Observe through the wheels. Pads must not be less than 3mm thick. Discs must not have deep grooves or a noticeable step on the edge.'}},
+      {sev:'warning', t:{es:'Freno de mano / estacionamiento',pt:'Freio de mão / estacionamento',en:'Handbrake / parking brake'}, d:{es:'En pendiente, el freno de mano debe retener el vehículo sin que se deslice. Si no lo hace, requiere ajuste o reemplazo.',pt:'Em aclive, o freio de mão deve reter o veículo sem deslizar. Se não o fizer, requer ajuste ou substituição.',en:'On a slope, the handbrake must hold the vehicle without it sliding. If it doesn\'t, adjustment or replacement is required.'}},
+      {sev:'critical', t:{es:'Ruidos al frenar (chirrio, rechinido)',pt:'Ruídos ao frear (chiado, rangido)',en:'Braking noises (squeal, grinding)'}, d:{es:'Chirrido constante = indicador de desgaste activado. Rechinido metálico fuerte = pastillas completamente gastadas, daño en disco.',pt:'Chiado constante = indicador de desgaste ativado. Rangido metálico forte = pastilhas completamente gastas, dano no disco.',en:'Constant squeal = wear indicator activated. Loud metallic grinding = completely worn pads, disc damage.'}},
+      {sev:'warning', t:{es:'Vibración en volante al frenar',pt:'Vibração no volante ao frear',en:'Steering wheel vibration when braking'}, d:{es:'Si el volante vibra al aplicar frenos a velocidad, los discos están deformados (warped). Requieren rectificado o reemplazo.',pt:'Se o volante vibrar ao aplicar os freios em velocidade, os discos estão empenados. Requerem retificação ou substituição.',en:'If the steering wheel vibrates when braking at speed, the discs are warped. They require machining or replacement.'}},
+      {sev:'warning', t:{es:'Prueba de halar la rueda (juego en cojinetes)',pt:'Teste de balanço da roda (folga nos rolamentos)',en:'Wheel play test (bearing play)'}, d:{es:'Con el auto en neutro, sacude cada rueda de lado a lado. Movimiento = cojinetes desgastados. Arriba/abajo = problemas de suspensión.',pt:'Com o carro em neutro, balance cada roda de lado a lado. Movimento = rolamentos desgastados. Cima/baixo = problemas de suspensão.',en:'With the car in neutral, shake each wheel side to side. Movement = worn bearings. Up/down = suspension problems.'}},
+      {sev:'warning', t:{es:'Ruidos en suspensión al pasar topes',pt:'Ruídos na suspensão ao passar por lombadas',en:'Suspension noises over speed bumps'}, d:{es:'Golpes secos al pasar topes = amortiguadores o bujes gastados. Traqueteo metálico = rotulas o horquillas en mal estado.',pt:'Batidas secas ao passar lombadas = amortecedores ou buchas gastas. Barulho metálico = terminais ou bandejas em mau estado.',en:'Dull thuds over bumps = worn shocks or bushings. Metallic rattling = worn ball joints or control arms.'}},
+      {sev:'warning', t:{es:'Prueba del amortiguador (rebote)',pt:'Teste do amortecedor (ricochete)',en:'Shock absorber test (bounce)'}, d:{es:'Empuja con fuerza cada esquina del auto hacia abajo y suéltala. Debe rebotar una sola vez y quedar firme. Más rebotes = amortiguador gastado.',pt:'Empurre com força cada canto do carro para baixo e solte. Deve ricocheteiar apenas uma vez e ficar firme. Mais ricochetes = amortecedor gasto.',en:'Push firmly on each corner of the car and release. It should bounce once and settle firmly. More bounces = worn shock absorber.'}},
+      {sev:'critical', t:{es:'Dirección: juego excesivo o tirones',pt:'Direção: folga excessiva ou puxões',en:'Steering: excessive play or pulling'}, d:{es:'Al manejar recto, el auto no debe jalar hacia un lado. En reposo, el volante no debe tener juego libre excesivo antes de responder.',pt:'Ao dirigir reto, o carro não deve puxar para um lado. Em repouso, o volante não deve ter folga livre excessiva antes de responder.',en:'When driving straight, the car must not pull to one side. At rest, the steering wheel must not have excessive free play before responding.'}}
+    ]
+  },
+  {
+    id:'accesorios', icon:'🎛️', iconBg:'#EAF4F4', catColor:'var(--teal)',
+    h:{es:'Accesorios, Confort y Funcionalidades',pt:'Acessórios, Conforto e Funcionalidades',en:'Accessories, Comfort & Features'},
+    p:{es:'Todo lo que hace el manejo más cómodo y conveniente. Reemplazar un sistema de aire acondicionado puede costar tanto como el ahorro que creías hacer.',pt:'Tudo que torna a direção mais confortável e conveniente. Substituir um sistema de ar condicionado pode custar tanto quanto a economia que você achava estar fazendo.',en:'Everything that makes driving more comfortable and convenient. Replacing an air conditioning system can cost as much as the saving you thought you were making.'},
+    note:{es:'El compresor del A/C al activarse provoca una pequeña caída de RPM visible en el velocímetro. Si el motor oscila mucho o el auto vibra al encender el A/C, puede haber problemas en el compresor o las mangueras.',pt:'O compressor do A/C ao ativar causa uma pequena queda de RPM visível no velocímetro. Se o motor oscilar muito ou o carro vibrar ao ligar o A/C, pode haver problemas no compressor ou nas mangueiras.',en:'The A/C compressor when activated causes a small RPM drop visible on the tachometer. If the engine oscillates a lot or the car vibrates when turning on the A/C, there may be compressor or hose problems.'},
+    items:[
+      {sev:'warning', t:{es:'Aire acondicionado (enfriamiento real)',pt:'Ar condicionado (resfriamento real)',en:'Air conditioning (actual cooling)'}, d:{es:'Activa el A/C al máximo y espera 3 minutos. Debe enfriar notoriamente. Si sopla aire tibio, requiere carga de gas o tiene fuga en el compresor.',pt:'Ative o A/C no máximo e aguarde 3 minutos. Deve resfriar notoriamente. Se soprar ar morno, requer carga de gás ou tem vazamento no compressor.',en:'Activate A/C at max and wait 3 minutes. It must cool noticeably. If it blows warm air, it needs gas recharge or has a compressor leak.'}},
+      {sev:'info', t:{es:'Sistema de calefacción',pt:'Sistema de aquecimento',en:'Heating system'}, d:{es:'El calentador debe producir calor en menos de 3 minutos con el motor a temperatura. Si no calienta, puede ser la resistencia del ventilador o el núcleo de calefacción.',pt:'O aquecedor deve produzir calor em menos de 3 minutos com o motor na temperatura. Se não aquecer, pode ser a resistência do ventilador ou o núcleo de aquecimento.',en:'The heater must produce heat within 3 minutes with the engine at temperature. If it doesn\'t heat, it may be the blower resistor or heater core.'}},
+      {sev:'info', t:{es:'Velocidades del ventilador interior',pt:'Velocidades do ventilador interior',en:'Interior fan speeds'}, d:{es:'Prueba todas las velocidades (1, 2, 3, máxima). Una velocidad que no funciona indica resistencia del soplador averiada.',pt:'Teste todas as velocidades (1, 2, 3, máxima). Uma velocidade que não funciona indica resistência do soprador avariada.',en:'Test all fan speeds (1, 2, 3, max). A speed that doesn\'t work indicates a failed blower resistor.'}},
+      {sev:'info', t:{es:'Pantalla multimedia y computadora de a bordo',pt:'Tela multimídia e computador de bordo',en:'Multimedia screen and onboard computer'}, d:{es:'Verifica que conecte por Bluetooth y/o USB. Navega por los menús. Pantallas táctiles con zonas muertas son costosas de reemplazar.',pt:'Verifique que conecte por Bluetooth e/ou USB. Navegue pelos menus. Telas tácteis com zonas mortas são custosas para substituir.',en:'Verify it connects via Bluetooth and/or USB. Navigate through menus. Touchscreens with dead zones are expensive to replace.'}},
+      {sev:'info', t:{es:'Bocinas y sistema de audio',pt:'Alto-falantes e sistema de áudio',en:'Speakers and audio system'}, d:{es:'Prueba cada bocina con volumen medio. Un sonido distorsionado indica bocina dañada. Revisa las cuatro esquinas del habitáculo.',pt:'Teste cada alto-falante com volume médio. Um som distorcido indica alto-falante danificado. Verifique os quatro cantos do habitáculo.',en:'Test each speaker at medium volume. Distorted sound indicates a damaged speaker. Check all four corners of the cabin.'}},
+      {sev:'info', t:{es:'Puertos USB y tomas de corriente',pt:'Portas USB e tomadas de corrente',en:'USB ports and power outlets'}, d:{es:'Conecta tu teléfono a cada puerto USB. Verifica que cargue y transfiera datos. Prueba la toma de 12V con un cargador.',pt:'Conecte seu telefone a cada porta USB. Verifique que carregue e transfira dados. Teste a tomada 12V com um carregador.',en:'Connect your phone to each USB port. Verify it charges and transfers data. Test the 12V outlet with a charger.'}},
+      {sev:'info', t:{es:'Espejos eléctricos y calefactables',pt:'Espelhos elétricos e aquecíveis',en:'Power and heated mirrors'}, d:{es:'Ajusta ambos espejos desde el control interior. Si tiene función de desempañado, actívala. El cristal del espejo no debe tener burbujas.',pt:'Ajuste ambos os espelhos pelo controle interior. Se tiver função de desembaçamento, ative-a. O cristal do espelho não deve ter bolhas.',en:'Adjust both mirrors from the interior control. If it has a defrost function, activate it. Mirror glass must not have bubbles.'}},
+      {sev:'info', t:{es:'Asientos eléctricos y calefactables (si aplica)',pt:'Bancos elétricos e aquecíveis (se aplicável)',en:'Power and heated seats (if applicable)'}, d:{es:'Mueve el asiento del conductor a sus posiciones extremas. Activa el calentador de asientos si existe. Verifica que el respaldo regule correctamente.',pt:'Mova o banco do motorista às suas posições extremas. Ative o aquecedor de bancos se existir. Verifique que o encosto regule corretamente.',en:'Move the driver\'s seat to its extreme positions. Activate the seat heater if present. Verify the backrest adjusts correctly.'}},
+      {sev:'info', t:{es:'Cámara de reversa y sensores de estacionamiento',pt:'Câmera de ré e sensores de estacionamento',en:'Reverse camera and parking sensors'}, d:{es:'Pon en reversa y verifica que la imagen sea clara y sin distorsión. Los sensores deben emitir sonido al acercarte a un obstáculo.',pt:'Coloque em ré e verifique que a imagem seja clara e sem distorção. Os sensores devem emitir som ao se aproximar de um obstáculo.',en:'Put in reverse and verify the image is clear and undistorted. Sensors must beep when approaching an obstacle.'}},
+      {sev:'warning', t:{es:'Techo solar / quemacocos (si aplica)',pt:'Teto solar / escotilha (se aplicável)',en:'Sunroof / moonroof (if applicable)'}, d:{es:'Ábrelo y ciérralo completamente. Busca signos de filtración en la tela del techo. Verifica que el dren esté libre.',pt:'Abra e feche completamente. Procure sinais de infiltração no forro do teto. Verifique que o dreno esteja livre.',en:'Open and close it completely. Look for leak signs on the headliner. Verify the drain is clear.'}}
+    ]
+  },
+  {
+    id:'seguridad', icon:'🛡️', iconBg:'#fff8e6', catColor:'#a06010',
+    h:{es:'Seguridad Activa y Pasiva',pt:'Segurança Ativa e Passiva',en:'Active & Passive Safety'},
+    p:{es:'Los sistemas de seguridad son lo que puede salvar tu vida en un accidente. Verifica que todos los sistemas funcionen correctamente y que el vehículo no haya sufrido despliegue de airbags previo.',pt:'Os sistemas de segurança são o que pode salvar sua vida em um acidente. Verifique que todos os sistemas funcionem corretamente e que o veículo não tenha sofrido acionamento de airbags anteriormente.',en:'Safety systems are what can save your life in an accident. Verify all systems work correctly and the vehicle has not had airbags deployed previously.'},
+    note:{es:'Un airbag desplegado y reemplazado con componentes de baja calidad es una trampa mortal. En un accidente, el "airbag" no se desplegará o lo hará en fragmentos. Esto es causa de rechazo inmediato.',pt:'Um airbag acionado e substituído com componentes de baixa qualidade é uma armadilha mortal. Em um acidente, o "airbag" não acionará ou o fará em fragmentos. Isso é motivo de rejeição imediata.',en:'An airbag that was deployed and replaced with low-quality components is a deadly trap. In an accident, the "airbag" won\'t deploy or will deploy in fragments. This is immediate grounds for rejection.'},
+    items:[
+      {sev:'critical', t:{es:'Testigo de airbags al encender',pt:'Aviso de airbags ao ligar',en:'Airbag warning light on startup'}, d:{es:'El ícono de airbag debe encenderse al arrancar y apagarse. Si permanece encendido, hay un airbag desactivado o el sistema fue reemplazado con componentes no originales.',pt:'O ícone de airbag deve acender ao ligar e apagar. Se permanecer aceso, há um airbag desativado ou o sistema foi substituído com componentes não originais.',en:'The airbag icon must turn on when starting and then turn off. If it stays on, an airbag is deactivated or the system was replaced with non-original components.'}},
+      {sev:'critical', t:{es:'Cobertura del volante y tablero (airbags ocultos)',pt:'Cobertura do volante e painel (airbags ocultos)',en:'Steering wheel and dashboard cover (hidden airbags)'}, d:{es:'Busca costuras o uniones irregulares en el tablero, volante y pilares. Un airbag desplegado y mal reemplazado puede verse como plástico ondulado.',pt:'Procure costuras ou uniões irregulares no painel, volante e pilares. Um airbag acionado e mal substituído pode parecer plástico ondulado.',en:'Look for irregular seams or joints on the dashboard, steering wheel and pillars. A deployed and poorly replaced airbag can look like wavy plastic.'}},
+      {sev:'critical', t:{es:'Sistema ABS (testigo y prueba)',pt:'Sistema ABS (aviso e teste)',en:'ABS system (warning and test)'}, d:{es:'El testigo ABS debe apagarse al arrancar. Al frenar fuerte en prueba de manejo, debe sentirse la vibración del pedal (señal que el ABS está activo).',pt:'O aviso ABS deve apagar ao ligar. Ao frear forte no test drive, deve sentir-se a vibração do pedal (sinal que o ABS está ativo).',en:'The ABS warning must turn off when starting. When braking hard in the test drive, you should feel pedal vibration (sign the ABS is active).'}},
+      {sev:'warning', t:{es:'Control de estabilidad (ESP/ESC)',pt:'Controle de estabilidade (ESP/ESC)',en:'Stability control (ESP/ESC)'}, d:{es:'El testigo debe apagarse al arrancar. Verifica en menú de configuración que no esté permanentemente desactivado.',pt:'O aviso deve apagar ao ligar. Verifique no menu de configuração que não esteja permanentemente desativado.',en:'The warning must turn off when starting. Verify in the settings menu that it is not permanently disabled.'}},
+      {sev:'warning', t:{es:'Luces de emergencia y señalización',pt:'Luzes de emergência e sinalização',en:'Hazard lights and signals'}, d:{es:'Activa las luces de emergencia y comprueba que todas las intermitentes funcionen sincrónicamente.',pt:'Ative as luzes de emergência e verifique que todos os piscas funcionem sincrônicamente.',en:'Activate hazard lights and verify all turn signals work synchronously.'}},
+      {sev:'warning', t:{es:'Bocina / claxon',pt:'Buzina',en:'Horn'}, d:{es:'Presiona el claxon. Debe sonar sin demora. Una bocina que no funciona es falla de seguridad vial y puede ser motivo de infracción.',pt:'Pressione a buzina. Deve soar sem demora. Uma buzina que não funciona é falha de segurança viária e pode ser motivo de infração.',en:'Press the horn. It must sound without delay. A non-functioning horn is a road safety failure and can be a violation.'}},
+      {sev:'info', t:{es:'Equipo de emergencia a bordo',pt:'Kit de emergência a bordo',en:'Emergency kit on board'}, d:{es:'Verifica la presencia de triángulos de seguridad, extintor vigente, botiquín básico y chaleco reflectante.',pt:'Verifique a presença de triângulos de segurança, extintor vigente, kit de primeiros socorros e colete refletivo.',en:'Verify the presence of safety triangles, valid fire extinguisher, basic first aid kit and reflective vest.'}},
+      {sev:'info', t:{es:'Sistema de anclaje ISOFIX (si aplica)',pt:'Sistema de ancoragem ISOFIX (se aplicável)',en:'ISOFIX anchor system (if applicable)'}, d:{es:'Si transportarás niños, verifica los anclajes ISOFIX en los asientos traseros.',pt:'Se transportará crianças, verifique as ancoragens ISOFIX nos bancos traseiros.',en:'If you will transport children, verify the ISOFIX anchors in the rear seats.'}}
+    ]
+  }
+];
+
+/* ═══════════════════════════════════════════════════════════
+   LANGUAGE SYSTEM
+═══════════════════════════════════════════════════════════ */
+let currentLang = localStorage.getItem('inspector_lang') || 'es';
+
+function t(key){ return T[currentLang][key] || T.es[key] || key; }
+
+function setLang(lang){
+  currentLang = lang;
+  localStorage.setItem('inspector_lang', lang);
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.lang-btn[onclick="setLang('${lang}')"]`).classList.add('active');
+  applyLang();
+  rebuildDynamicContent();
+  updateProgress();
+  renderBanner();
+}
+
+function applyLang(){
+  document.documentElement.lang = currentLang === 'pt' ? 'pt-BR' : currentLang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    const val = t(key);
+    if(val) el.innerHTML = val.replace(/\n/g,'<br>');
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    const val = t(key);
+    if(val) el.placeholder = val;
+  });
+  // Update select options
+  const duenos = document.getElementById('v-duenos');
+  if(duenos){
+    const opts = ['opt_unknown','opt_1owner','opt_2owners','opt_3owners','opt_4owners'];
+    duenos.querySelectorAll('option').forEach((opt,i) => {
+      if(opts[i]) opt.textContent = t(opts[i]);
+    });
+  }
+}
+
+function rebuildDynamicContent(){
+  buildSteps();
+  buildTipos();
+  buildChecklist();
+  buildTips();
+  buildErrores();
+  buildInspBlocks();
+  initScrollAnimations();
+  initBudgetBars();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   BUILD DYNAMIC CONTENT
+═══════════════════════════════════════════════════════════ */
+function buildSteps(){
+  const grid = document.getElementById('steps-grid');
+  if(!grid) return;
+  grid.innerHTML = STEPS_DATA.map((s,i)=>`
+    <div class="step">
+      <div class="step-num">${i+1}</div>
+      <div class="step-body">
+        <div class="step-tag">${s.tag[currentLang]||s.tag.es}</div>
+        <h3>${s.h[currentLang]||s.h.es}</h3>
+        <p>${s.p[currentLang]||s.p.es}</p>
+      </div>
+    </div>`).join('');
+}
+
+function buildTipos(){
+  const grid = document.getElementById('tipos-grid');
+  if(!grid) return;
+  grid.innerHTML = TIPOS_DATA.map(t=>`
+    <div class="tipo-card">
+      <div class="tipo-icon">${t.icon}</div>
+      <h4>${t.h[currentLang]||t.h.es}</h4>
+      <p>${t.p[currentLang]||t.p.es}</p>
+      <div class="tipo-badge">${t.badge[currentLang]||t.badge.es}</div>
+    </div>`).join('');
+}
+
+function buildChecklist(){
+  const cl = document.getElementById('buy-checklist');
+  if(!cl) return;
+  cl.innerHTML = CHECKLIST_DATA.map(c=>`<div class="check-item">${c[currentLang]||c.es}</div>`).join('');
+}
+
+function buildTips(){
+  const grid = document.getElementById('tips-grid');
+  if(!grid) return;
+  grid.innerHTML = TIPS_DATA.map(t=>`
+    <div class="tip-card">
+      <h4>${t.h[currentLang]||t.h.es}</h4>
+      <p>${t.p[currentLang]||t.p.es}</p>
+    </div>`).join('');
+}
+
+function buildErrores(){
+  const list = document.getElementById('errores-list');
+  if(!list) return;
+  list.innerHTML = ERRORES_DATA.map(e=>`
+    <div class="error-item"><span class="error-x">✕</span><p>${e[currentLang]||e.es}</p></div>`).join('');
+}
+
+function buildInspBlocks(){
+  const container = document.getElementById('insp-blocks-container');
+  const nav = document.getElementById('insp-nav');
+  if(!container) return;
+  // Save existing states before rebuilding
+  const prevStates = {};
+  document.querySelectorAll('.insp-item').forEach(item => {
+    const id = item.dataset.itemId;
+    if(!id) return;
+    prevStates[id] = {
+      state: item.classList.contains('ok') ? 'ok' : item.classList.contains('defecto') ? 'defecto' : '',
+      comment: item.querySelector('textarea')?.value || ''
+    };
+  });
+
+  container.innerHTML = '';
+  if(nav) nav.innerHTML = '';
+
+  CATS.forEach((cat, ci) => {
+    // Nav button
+    if(nav){
+      const a = document.createElement('a');
+      a.className = 'insp-nav-btn';
+      a.href = `#bloque-${cat.id}`;
+      a.textContent = `${cat.icon} ${cat.h[currentLang]||cat.h.es}`;
+      nav.appendChild(a);
+    }
+
+    const block = document.createElement('section');
+    block.className = 'insp-block';
+    block.id = `bloque-${cat.id}`;
+
+    const catLabel = T[currentLang].cat_label ? T[currentLang].cat_label(ci+1, CATS.length) : `Cat ${ci+1} / ${CATS.length}`;
+
+    block.innerHTML = `
+      <div class="container">
+        <div class="insp-block-header">
+          <div class="insp-block-icon" style="background:${cat.iconBg};font-size:2rem;">${cat.icon}</div>
+          <div class="insp-block-header-text">
+            <div class="cat-label" style="color:${cat.catColor}">${catLabel}</div>
+            <h3>${(cat.h[currentLang]||cat.h.es).replace(/\n/g,'<br>')}</h3>
+            <p>${cat.p[currentLang]||cat.p.es}</p>
+          </div>
+        </div>
+        <div class="insp-items two-col" id="items-${cat.id}"></div>
+        <div class="insp-notes"><p><strong>${t('expert_note_label')}:</strong> ${cat.note[currentLang]||cat.note.es}</p></div>
+      </div>`;
+    container.appendChild(block);
+
+    const itemsContainer = block.querySelector(`#items-${cat.id}`);
+    cat.items.forEach((item, ii) => {
+      const itemId = `${cat.id}-${ii}`;
+      const prevState = prevStates[itemId] || {};
+      const el = buildInspItem(item, itemId, prevState);
+      itemsContainer.appendChild(el);
+    });
+  });
+}
+
+function buildInspItem(item, itemId, prevState={}){
+  const sevClass = item.sev==='critical'?'sev-critical':item.sev==='warning'?'sev-warning':'sev-info';
+  const sevLabel = item.sev==='critical'?t('sev_critical'):item.sev==='warning'?t('sev_warning'):t('sev_info');
+  const title  = item.t[currentLang]||item.t.es;
+  const detail = item.d[currentLang]||item.d.es;
+
+  const el = document.createElement('div');
+  el.className = 'insp-item' + (prevState.state ? ' '+prevState.state : '');
+  el.dataset.itemId = itemId;
+
+  el.innerHTML = `
+    <div class="insp-item-top">
+      <div class="insp-status-dot">✓</div>
+      <div class="insp-item-content">
+        <div class="insp-item-title">${title}</div>
+        <div class="insp-item-detail">${detail}</div>
+      </div>
+      <span class="insp-severity ${sevClass}">${sevLabel}</span>
+    </div>
+    <div class="insp-actions">
+      <button class="btn-ok" onclick="setOk(this.closest('.insp-item'))">${t('btn_ok_label')}</button>
+      <button class="btn-defecto" onclick="setDefecto(this.closest('.insp-item'))">${t('btn_defecto_label')}</button>
+    </div>
+    <div class="insp-comment${prevState.state==='defecto'?' visible':''}">
+      <div class="insp-comment-label">${t('comment_label')}</div>
+      <textarea placeholder="${t('comment_placeholder')}" rows="3">${prevState.comment||''}</textarea>
+    </div>`;
+  return el;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   INSPECTION LOGIC
+═══════════════════════════════════════════════════════════ */
+function setOk(item){
+  const wasOk = item.classList.contains('ok');
+  item.classList.remove('ok','defecto');
+  const comment = item.querySelector('.insp-comment');
+  if(comment) comment.classList.remove('visible');
+  if(!wasOk) item.classList.add('ok');
+  updateProgress();
+}
+
+function setDefecto(item){
+  const wasDef = item.classList.contains('defecto');
+  item.classList.remove('ok','defecto');
+  const comment = item.querySelector('.insp-comment');
+  if(wasDef){
+    if(comment) comment.classList.remove('visible');
+  } else {
+    item.classList.add('defecto');
+    if(comment){ comment.classList.add('visible'); comment.querySelector('textarea')?.focus(); }
+  }
+  updateProgress();
+}
+
+function updateProgress(){
+  const all     = document.querySelectorAll('.insp-item');
+  const TOTAL   = all.length;
+  const okCount = document.querySelectorAll('.insp-item.ok').length;
+  const defCount= document.querySelectorAll('.insp-item.defecto').length;
+  const pending = TOTAL - okCount - defCount;
+  const reviewed= okCount + defCount;
+  const pct     = TOTAL>0 ? Math.round((reviewed/TOTAL)*100) : 0;
+
+  document.getElementById('progress-fill').style.width = pct+'%';
+  document.getElementById('progress-count').textContent = reviewed+' / '+TOTAL;
+  document.getElementById('stat-checked').textContent = okCount;
+  document.getElementById('stat-flagged').textContent = defCount;
+  document.getElementById('stat-pending').textContent = pending;
+
+  const critDef = document.querySelectorAll('.insp-item.defecto .sev-critical').length;
+  let verdict='';
+  if(reviewed===0)              verdict = t('verdict_start');
+  else if(critDef>0)            verdict = T[currentLang].verdict_critical(critDef);
+  else if(defCount>0&&pct===100) verdict = T[currentLang].verdict_complete_def(defCount);
+  else if(pct===100)            verdict = t('verdict_complete_ok');
+  else                          verdict = T[currentLang].verdict_progress(pct,okCount,defCount);
+
+  document.getElementById('verdict-text').textContent = verdict;
+}
+
+function resetAll(){
+  if(!confirm(t('reset_confirm'))) return;
+  document.querySelectorAll('.insp-item').forEach(item=>{
+    item.classList.remove('ok','defecto');
+    const c=item.querySelector('.insp-comment');
+    if(c){ c.classList.remove('visible'); const ta=c.querySelector('textarea'); if(ta) ta.value=''; }
+  });
+  updateProgress();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MODAL & FORM
+═══════════════════════════════════════════════════════════ */
+function switchTab(tab){
+  document.querySelectorAll('.modal-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.modal-tab-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  event.target.classList.add('active');
+}
+function openModal(){ document.getElementById('modal-overlay').classList.remove('hidden'); }
+function closeModal(){ document.getElementById('modal-overlay').classList.add('hidden'); renderBanner(); }
+
+function saveFormData(){
+  const nombre=document.getElementById('p-nombre').value.trim();
+  const email=document.getElementById('p-email').value.trim();
+  const marca=document.getElementById('v-marca').value.trim();
+  const modelo=document.getElementById('v-modelo').value.trim();
+  const noteEl=document.getElementById('modal-footer-note');
+  if(!nombre||!email||!marca||!modelo){
+    noteEl.textContent=t('form_required'); noteEl.style.color='var(--red)'; return;
+  }
+  noteEl.textContent=t('modal_note'); noteEl.style.color='';
+  const profile={nombre,email,domicilio:document.getElementById('p-domicilio').value.trim(),ciudad:document.getElementById('p-ciudad').value.trim(),provincia:document.getElementById('p-provincia').value.trim(),pais:document.getElementById('p-pais').value.trim(),codigoPais:document.getElementById('p-codigo-pais').value,telefono:document.getElementById('p-telefono').value.trim()};
+  const vehiculo={marca,modelo,version:document.getElementById('v-version').value.trim(),anio:document.getElementById('v-anio').value.trim(),color:document.getElementById('v-color').value.trim(),codigoColor:document.getElementById('v-codigo-color').value.trim(),duenos:document.getElementById('v-duenos').value,km:document.getElementById('v-km').value.trim(),fecha:document.getElementById('v-fecha').value};
+  localStorage.setItem('inspector_profile',JSON.stringify({profile,vehiculo}));
+  showToast(t('toast_saved_data')); closeModal();
+}
+
+function loadFormData(){
+  const raw=localStorage.getItem('inspector_profile');
+  if(!raw) return;
+  try{
+    const {profile,vehiculo}=JSON.parse(raw);
+    if(profile){
+      ['nombre','email','domicilio','ciudad','provincia','pais','telefono'].forEach(k=>{ const el=document.getElementById('p-'+k); if(el) el.value=profile[k]||''; });
+      const cp=document.getElementById('p-codigo-pais'); if(cp) cp.value=profile.codigoPais||'+54';
+    }
+    if(vehiculo){
+      ['marca','modelo','version','anio','color','duenos','km','fecha'].forEach(k=>{ const el=document.getElementById('v-'+k); if(el) el.value=vehiculo[k]||''; });
+      const cc=document.getElementById('v-codigo-color'); if(cc) cc.value=vehiculo.codigoColor||'';
+    }
+  }catch(e){}
+}
+
+function getProfile(){
+  const raw=localStorage.getItem('inspector_profile');
+  if(!raw) return {profile:{},vehiculo:{}};
+  try{ return JSON.parse(raw); }catch(e){ return {profile:{},vehiculo:{}}; }
+}
+
+function renderBanner(){
+  const {profile,vehiculo}=getProfile();
+  document.getElementById('banner-nombre').textContent=profile.nombre||'—';
+  document.getElementById('banner-vehiculo').textContent=vehiculo.marca?`${vehiculo.anio||''} ${vehiculo.marca} ${vehiculo.modelo} ${vehiculo.version||''}`.trim():'—';
+  document.getElementById('banner-km').textContent=[vehiculo.km?vehiculo.km+' km':null,vehiculo.duenos?vehiculo.duenos+(currentLang==='en'?' owner(s)':currentLang==='pt'?' proprietário(s)':' dueño(s)'):null].filter(Boolean).join(' · ')||'—';
+  document.getElementById('banner-fecha').textContent=vehiculo.fecha?new Date(vehiculo.fecha+'T12:00:00').toLocaleDateString(currentLang==='pt'?'pt-BR':currentLang==='en'?'en-US':'es-AR',{day:'2-digit',month:'short',year:'numeric'}):'—';
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SAVE / LOAD REPORTS
+═══════════════════════════════════════════════════════════ */
+function collectInspectionData(){
+  const cats=[];
+  CATS.forEach(cat=>{
+    const items=[];
+    document.querySelectorAll(`#bloque-${cat.id} .insp-item`).forEach(item=>{
+      items.push({
+        titulo:item.querySelector('.insp-item-title')?.textContent?.trim()||'',
+        severidad:item.querySelector('.insp-severity')?.textContent?.trim()||'',
+        estado:item.classList.contains('ok')?'OK':item.classList.contains('defecto')?'DEFECTO':'PENDIENTE',
+        comentario:item.querySelector('textarea')?.value?.trim()||''
+      });
+    });
+    cats.push({title:cat.h[currentLang]||cat.h.es,items});
+  });
+  return cats;
+}
+
+function saveReport(){
+  const {profile,vehiculo}=getProfile();
+  const cats=collectInspectionData();
+  const okCount=document.querySelectorAll('.insp-item.ok').length;
+  const defCount=document.querySelectorAll('.insp-item.defecto').length;
+  const pendCount=document.querySelectorAll('.insp-item').length-okCount-defCount;
+  const report={id:Date.now(),savedAt:new Date().toISOString(),lang:currentLang,profile,vehiculo,categories:cats,stats:{ok:okCount,defecto:defCount,pendiente:pendCount}};
+  const existing=JSON.parse(localStorage.getItem('inspector_reports')||'[]');
+  existing.unshift(report);
+  if(existing.length>50) existing.length=50;
+  localStorage.setItem('inspector_reports',JSON.stringify(existing));
+  showToast(t('toast_report_saved')); renderReportsList();
+}
+
+function renderReportsList(){
+  const reports=JSON.parse(localStorage.getItem('inspector_reports')||'[]');
+  const container=document.getElementById('reports-list');
+  if(!container) return;
+  if(reports.length===0){
+    const emptyLines=t('reports_empty').split('\n');
+    container.innerHTML=`<div class="reports-empty"><div class="empty-icon">📋</div>${emptyLines.map(l=>`<p>${l}</p>`).join('')}</div>`;
+    return;
+  }
+  const locale=currentLang==='pt'?'pt-BR':currentLang==='en'?'en-US':'es-AR';
+  container.innerHTML=reports.map((r,idx)=>{
+    const date=new Date(r.savedAt).toLocaleDateString(locale,{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    const veh=r.vehiculo?`${r.vehiculo.anio||''} ${r.vehiculo.marca||''} ${r.vehiculo.modelo||''}`.trim():'—';
+    const who=r.profile?.nombre||'—';
+    return `<div class="report-card" onclick="loadReport(${idx})">
+      <button class="report-card-del" onclick="event.stopPropagation();deleteReport(${idx})" title="🗑">🗑</button>
+      <div class="report-card-date">${date}</div>
+      <div class="report-card-vehicle">${veh||'—'}</div>
+      <div class="report-card-owner">${who}</div>
+      <div class="report-card-stats">
+        <span class="rcs-ok">✓ ${r.stats?.ok||0} OK</span>
+        <span class="rcs-def">✗ ${r.stats?.defecto||0}</span>
+        <span class="rcs-pend">⏳ ${r.stats?.pendiente||0}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function deleteReport(idx){
+  if(!confirm(t('delete_confirm'))) return;
+  const reports=JSON.parse(localStorage.getItem('inspector_reports')||'[]');
+  reports.splice(idx,1);
+  localStorage.setItem('inspector_reports',JSON.stringify(reports));
+  renderReportsList(); showToast(t('toast_report_deleted'));
+}
+
+function loadReport(idx){
+  const reports=JSON.parse(localStorage.getItem('inspector_reports')||'[]');
+  const r=reports[idx]; if(!r) return;
+  if(r.profile||r.vehiculo){ localStorage.setItem('inspector_profile',JSON.stringify({profile:r.profile||{},vehiculo:r.vehiculo||{}})); loadFormData(); renderBanner(); }
+  const allItems=document.querySelectorAll('.insp-item');
+  let iIdx=0;
+  r.categories?.forEach(cat=>{ cat.items?.forEach(saved=>{
+    const item=allItems[iIdx++]; if(!item) return;
+    item.classList.remove('ok','defecto');
+    const c=item.querySelector('.insp-comment');
+    if(saved.estado==='OK'){ item.classList.add('ok'); if(c) c.classList.remove('visible'); }
+    else if(saved.estado==='DEFECTO'){ item.classList.add('defecto'); if(c){ c.classList.add('visible'); const ta=c.querySelector('textarea'); if(ta) ta.value=saved.comentario||''; } }
+    else { if(c){ c.classList.remove('visible'); const ta=c.querySelector('textarea'); if(ta) ta.value=''; } }
+  }); });
+  updateProgress(); closeReports(); showToast(t('toast_report_loaded'));
+  document.getElementById('inspeccion')?.scrollIntoView({behavior:'smooth'});
+}
+
+function openReports(){ renderReportsList(); document.getElementById('reports-drawer').classList.add('open'); document.getElementById('reports-overlay').classList.add('open'); }
+function closeReports(){ document.getElementById('reports-drawer').classList.remove('open'); document.getElementById('reports-overlay').classList.remove('open'); }
+
+/* ═══════════════════════════════════════════════════════════
+   PDF EXPORT
+═══════════════════════════════════════════════════════════ */
+function exportPDF(){
+  const {jsPDF}=window.jspdf;
+  if(!jsPDF){ showToast('⚠ PDF lib not available'); return; }
+  const {profile,vehiculo}=getProfile();
+  const cats=collectInspectionData();
+  const okCount=document.querySelectorAll('.insp-item.ok').length;
+  const defCount=document.querySelectorAll('.insp-item.defecto').length;
+  const critDef=document.querySelectorAll('.insp-item.defecto .sev-critical').length;
+  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const W=210,margin=18; let y=0;
+  const checkPage=(needed=10)=>{ if(y+needed>280){ doc.addPage(); y=18; } };
+
+  // Header
+  doc.setFillColor(26,20,16); doc.rect(0,0,W,42,'F');
+  doc.setTextColor(232,160,32); doc.setFontSize(8); doc.setFont('helvetica','normal');
+  doc.text(t('pdf_title'), margin, 14);
+  doc.setTextColor(245,240,232); doc.setFontSize(20); doc.setFont('helvetica','bold');
+  doc.text(cat.h ? '' : (vehiculo.marca?`${vehiculo.anio||''} ${vehiculo.marca} ${vehiculo.modelo}`.trim():'Vehicle Inspection'), margin, 28);
+  doc.setFontSize(9); doc.setFont('helvetica','normal'); doc.setTextColor(180,170,155);
+  const fechaStr=vehiculo.fecha?new Date(vehiculo.fecha+'T12:00:00').toLocaleDateString(currentLang==='pt'?'pt-BR':currentLang==='en'?'en-US':'es-AR',{day:'2-digit',month:'long',year:'numeric'}):new Date().toLocaleDateString();
+  doc.text(fechaStr, margin, 37); y=52;
+
+  // Stats boxes
+  const boxW=(W-margin*2-8)/3;
+  [[okCount,t('pdf_ok_label'),[44,125,78]],[defCount,t('pdf_def_label'),[176,48,32]],[(document.querySelectorAll('.insp-item').length-okCount-defCount),t('pdf_pend_label'),[100,95,90]]].forEach(([val,lbl,rgb],i)=>{
+    const bx=margin+i*(boxW+4);
+    doc.setFillColor(...rgb); doc.roundedRect(bx,y,boxW,18,2,2,'F');
+    doc.setTextColor(255,255,255); doc.setFontSize(18); doc.setFont('helvetica','bold');
+    doc.text(String(val),bx+boxW/2,y+10,{align:'center'});
+    doc.setFontSize(7); doc.setFont('helvetica','normal');
+    doc.text(lbl.toUpperCase(),bx+boxW/2,y+15.5,{align:'center'});
+  }); y+=26;
+
+  // Inspector box
+  doc.setFillColor(250,248,244); doc.roundedRect(margin,y,W-margin*2,28,2,2,'F');
+  doc.setDrawColor(224,216,204); doc.setLineWidth(0.3); doc.roundedRect(margin,y,W-margin*2,28,2,2,'S');
+  doc.setTextColor(138,128,120); doc.setFontSize(7); doc.setFont('helvetica','normal');
+  doc.text(t('pdf_inspector_label'), margin+4, y+6);
+  doc.setTextColor(26,20,16); doc.setFontSize(9); doc.setFont('helvetica','bold');
+  doc.text(profile.nombre||'—', margin+4, y+12);
+  doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(80,72,64);
+  const addr=[profile.domicilio,profile.ciudad,profile.provincia,profile.pais].filter(Boolean).join(', ');
+  doc.text(addr||'—', margin+4, y+18);
+  const contact=[profile.email,profile.codigoPais&&profile.telefono?profile.codigoPais+' '+profile.telefono:null].filter(Boolean).join('   ·   ');
+  doc.text(contact||'', margin+4, y+24); y+=34;
+
+  // Vehicle box
+  doc.setFillColor(26,20,16); doc.roundedRect(margin,y,W-margin*2,34,2,2,'F');
+  doc.setTextColor(232,160,32); doc.setFontSize(7);
+  doc.text(t('pdf_vehicle_label'), margin+4, y+7);
+  doc.setTextColor(245,240,232); doc.setFontSize(14); doc.setFont('helvetica','bold');
+  const vehTitle=[vehiculo.anio,vehiculo.marca,vehiculo.modelo,vehiculo.version].filter(Boolean).join(' ')||'—';
+  doc.text(vehTitle, margin+4, y+16);
+  doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(180,170,155);
+  const vehDetail=[vehiculo.color?`${vehiculo.color}${vehiculo.codigoColor?' ('+vehiculo.codigoColor+')':''}`:null,vehiculo.km?`${Number(vehiculo.km).toLocaleString()} km`:null,vehiculo.duenos?vehiculo.duenos:null].filter(Boolean).join('   ·   ');
+  doc.text(vehDetail||'', margin+4, y+24); y+=42;
+
+  // Critical warning
+  if(critDef>0){
+    doc.setFillColor(251,240,238); doc.setDrawColor(176,48,32); doc.setLineWidth(0.4);
+    doc.roundedRect(margin,y,W-margin*2,12,2,2,'FD');
+    doc.setTextColor(176,48,32); doc.setFontSize(8.5); doc.setFont('helvetica','bold');
+    doc.text(T[currentLang].pdf_critical_warn(critDef), margin+4, y+7.5); y+=18;
+  }
+
+  // Categories
+  cats.forEach(cat=>{
+    checkPage(20);
+    doc.setFillColor(58,53,48); doc.rect(margin,y,W-margin*2,8,'F');
+    doc.setTextColor(232,160,32); doc.setFontSize(8); doc.setFont('helvetica','bold');
+    doc.text(cat.title.replace(/\n/g,' ').toUpperCase(), margin+4, y+5.5); y+=11;
+    cat.items.forEach(item=>{
+      checkPage(14);
+      const stateColor=item.estado==='OK'?[44,125,78]:item.estado==='DEFECTO'?[176,48,32]:[180,175,168];
+      doc.setFillColor(...stateColor); doc.rect(margin,y,3,item.comentario?16:9,'F');
+      doc.setTextColor(26,20,16); doc.setFontSize(8.5); doc.setFont('helvetica','bold');
+      const titleLines=doc.splitTextToSize(item.titulo, W-margin*2-30);
+      doc.text(titleLines, margin+6, y+5.5);
+      const sevColor=item.severidad===t('sev_critical')?[176,48,32]:item.severidad===t('sev_warning')?[160,96,16]:[30,77,140];
+      doc.setFillColor(...sevColor); doc.roundedRect(W-margin-22,y+1,20,5,1,1,'F');
+      doc.setTextColor(255,255,255); doc.setFontSize(6);
+      doc.text((item.severidad||'').toUpperCase(), W-margin-12, y+4.5,{align:'center'});
+      doc.setFontSize(7); doc.setFont('helvetica','normal'); doc.setTextColor(...stateColor);
+      doc.text(item.estado, margin+6, y+9.5); y+=(item.comentario?10:9);
+      if(item.comentario){
+        checkPage(8); doc.setFillColor(255,248,232); doc.roundedRect(margin+4,y,W-margin*2-8,7,1,1,'F');
+        doc.setTextColor(80,60,20); doc.setFontSize(7.5); doc.setFont('helvetica','italic');
+        const cLines=doc.splitTextToSize('→ '+item.comentario, W-margin*2-14);
+        doc.text(cLines[0], margin+6, y+4.5); y+=9;
+      }
+      doc.setDrawColor(224,216,204); doc.setLineWidth(0.2); doc.line(margin,y,W-margin,y); y+=2;
+    }); y+=4;
+  });
+
+  // Footer
+  checkPage(14); doc.setDrawColor(224,216,204); doc.setLineWidth(0.4); doc.line(margin,y,W-margin,y); y+=6;
+  doc.setFontSize(7); doc.setTextColor(138,128,120); doc.setFont('helvetica','normal');
+  doc.text(t('pdf_footer')+new Date().toLocaleString(), margin, y);
+  doc.text(t('pdf_disclaimer'), margin, y+5);
+
+  const fileName=`inspection_${(vehiculo.marca||'vehicle').toLowerCase().replace(/\s+/g,'_')}_${vehiculo.anio||''}_${new Date().toISOString().slice(0,10)}.pdf`;
+  doc.save(fileName); showToast(t('toast_pdf'));
+}
+
+/* ═══════════════════════════════════════════════════════════
+   EMAIL
+═══════════════════════════════════════════════════════════ */
+function sendEmail(){
+  const {profile,vehiculo}=getProfile();
+  const okCount=document.querySelectorAll('.insp-item.ok').length;
+  const defCount=document.querySelectorAll('.insp-item.defecto').length;
+  const critDef=document.querySelectorAll('.insp-item.defecto .sev-critical').length;
+  const total=document.querySelectorAll('.insp-item').length;
+  const vehStr=[vehiculo.anio,vehiculo.marca,vehiculo.modelo,vehiculo.version].filter(Boolean).join(' ')||'Vehicle';
+  const subject=encodeURIComponent(T[currentLang].email_subject(vehStr));
+  let body=T[currentLang].email_body(profile.nombre||'—',vehStr,okCount,defCount,critDef,total);
+  const defItems=[];
+  document.querySelectorAll('.insp-item.defecto').forEach(item=>{
+    const tt=item.querySelector('.insp-item-title')?.textContent?.trim()||'';
+    const cc=item.querySelector('textarea')?.value?.trim()||'';
+    const ss=item.querySelector('.insp-severity')?.textContent?.trim()||'';
+    defItems.push(`  [${ss}] ${tt}${cc?': '+cc:''}`);
+  });
+  if(defItems.length>0) body+=`\n${defItems.join('\n')}\n`;
+  window.location.href=`mailto:${profile.email||''}?subject=${subject}&body=${encodeURIComponent(body)}`;
+  showToast(t('toast_email'));
+}
+
+/* ═══════════════════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════════════════ */
+function showToast(msg,duration=2800){
+  const toast=document.getElementById('toast');
+  toast.textContent=msg; toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'),duration);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SCROLL ANIMATIONS & BUDGET BARS
+═══════════════════════════════════════════════════════════ */
+function initScrollAnimations(){
+  const obs=new IntersectionObserver((entries)=>{
+    entries.forEach((e,i)=>{ if(e.isIntersecting) setTimeout(()=>e.target.classList.add('visible'),i*80); });
+  },{threshold:0.15});
+  document.querySelectorAll('.step').forEach(s=>obs.observe(s));
+}
+
+function initBudgetBars(){
+  const barObs=new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        document.querySelectorAll('.budget-bar').forEach((bar,i)=>setTimeout(()=>bar.classList.add('animated'),i*150));
+        barObs.disconnect();
+      }
+    });
+  },{threshold:0.3});
+  const bSection=document.querySelector('.budget-bars');
+  if(bSection) barObs.observe(bSection);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded',()=>{
+  const today=new Date().toISOString().split('T')[0];
+  document.getElementById('v-fecha').value=today;
+
+  // Set active lang button
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));
+  const activeLangBtn=document.querySelector(`.lang-btn[onclick="setLang('${currentLang}')"]`);
+  if(activeLangBtn) activeLangBtn.classList.add('active');
+
+  applyLang();
+  rebuildDynamicContent();
+  loadFormData();
+  renderBanner();
+  renderReportsList();
+  updateProgress();
+  initScrollAnimations();
+  initBudgetBars();
+
+  const saved=localStorage.getItem('inspector_profile');
+  if(!saved) openModal();
+});
+</script>
+</body>
+</html>
